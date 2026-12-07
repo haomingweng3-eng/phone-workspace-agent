@@ -39,7 +39,7 @@
 - `examples/showcase/openmuse/device/start-device.sh`：设备配对、workspace、sandbox-runtime、浏览器与桌面能力；macOS 桌面需辅助功能与屏幕录制权限，Linux 桌面路径依赖 X11 工具。
 - `examples/showcase/openmuse/device/Dockerfile`：Debian、Chromium、Xvfb、Openbox、x11vnc/noVNC、bubblewrap，提供可复用桌面环境配方。Dockerfile 存在不代表本机已部署验证，也不等于 VM 隔离。
 - `examples/showcase/openmuse/server/Dockerfile`：独立 FastAPI 服务与持久数据目录。
-- 原示例重启时标记运行任务 interrupted，不能直接声称自动续跑。
+- 后续实测表明SDK可续接模型等待阶段，详见[重启验证](restart-recovery.md)；不能仅据展示表的interrupted更新判断运行时最终行为。
 
 [固定版本源码](https://github.com/nativefunc/WorkAgentSDK/tree/b6185c674266d7d755330583a1297efa284feeb6/examples/showcase/openmuse)。
 

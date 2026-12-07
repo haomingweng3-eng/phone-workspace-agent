@@ -4,3 +4,7 @@ workers = 1
 graceful_timeout = 2
 shutdown_timeout = 5
 websocket_ping_interval = 20
+# In this pinned stack, cancelling HTTP/2 SSE streams schedules idle work after
+# its TaskGroup has closed. The single-user profile uses the stable HTTP/1.1
+# path for HTTPS, SSE and WebSocket; HTTP/2 is not enabled in this demo profile.
+alpn_protocols = ["http/1.1"]

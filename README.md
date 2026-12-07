@@ -73,6 +73,8 @@ Android 对话、分享与文件入口
 
 ## 技术依据与验证
 
+- [退出、重启、页面自动重连与任务续接](docs/restart-recovery.md)
+
 - [真实网页到文档任务及浏览器接管修复](docs/browser-handoff-and-research.md)
 
 - [前端方向：简洁对话、手机布局与几何角色](docs/frontend-design-direction.md)

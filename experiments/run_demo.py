@@ -1,6 +1,7 @@
 """Launch the single-user demo with the shared Web/API/event/control server."""
 import argparse
 import os
+import subprocess
 from pathlib import Path
 
 parser=argparse.ArgumentParser(description=__doc__)
@@ -40,5 +41,6 @@ if args.tls_cert:
               '--certfile',str(args.tls_cert.expanduser().resolve()),'--keyfile',str(args.tls_key.expanduser().resolve())]
 else:
     command+=['--bind',f'{args.host}:{args.http_port}']
+subprocess.run([str(python),str(experiments/'apply_runtime_fixes.py')],env=env,check=True)
 os.chdir(sdk)
 os.execve(python,command,env)

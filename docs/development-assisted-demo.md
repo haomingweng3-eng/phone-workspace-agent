@@ -41,7 +41,7 @@ python experiments/assisted_planner.py answer REQUEST_ID --response-file /privat
 
 只回复文本表示本轮结束；调用工具后，读取下一条请求中的真实结果再决定下一步。不要仅根据工具已提交就声称成功。
 
-队列默认 `/tmp/orca-assisted/planner.db`，文件权限600；它包含对话上下文，不提交仓库。客户端上下文和成果仍由原有会话数据库保存。后端重启会将未完成会话标为 interrupted，不声称自动续跑。Hypercorn 在活动设备连接下曾出现优雅退出延迟，尚待处理。
+队列默认 `/tmp/orca-assisted/planner.db`，文件权限600；它包含对话上下文，不提交仓库。客户端上下文和成果仍由原有会话数据库保存。后续已验证模型等待阶段的重启续接，并修复长连接下退出卡住；旧规划调用取消，新调用保留先前工具结果。详见[重启恢复](restart-recovery.md)。
 
 ## 接入独立 API 时保留什么
 
