@@ -18,6 +18,8 @@
 
 已补上[本机电脑执行实测](native-computer-execution.md)：同一套正式工具直接在Mac浏览网页、保存和交付2474字节文件，下载与本机文件一致；未开启整机控制。
 
+已完成[Mac浏览器接管触点修复](native-browser-takeover.md)：修复Web无障碍导致点击落在画面中心的问题，真实点击后页面跳转、归还，并由助手重新读取新页面。
+
 ## 实际架构
 
 ```text
@@ -41,7 +43,7 @@ Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmus
 | 原生文档工具、工作区开关、命令模式 | 上游 `openmuse/document_tools.py`、`agent.py`、`resources.py`、`probe_native_documents.py` |
 | 连续上下文、刷新、文件下载 | `probe_assisted_ui.py`、`probe_followup_ui.py`、`assets/followup-result.json` |
 | 真实桌面输入与保存 | `probe_mobile_control.py`、`assets/mobile-control-result.json` |
-| 源码可复现性 | 7份补丁、`assets/source-reproduction-result.json`：干净上游应用后25个改动文件及7个新源码文件逐字节匹配 |
+| 源码可复现性 | 8份补丁、`assets/source-reproduction-result.json`：干净上游应用后26个改动文件及7个新源码文件逐字节匹配 |
 | 产品与商业实现研究 | [Muse/Grok Bot研究](product-architecture-research.md)、[开发协作说明](development-assisted-demo.md) |
 
 ## 启动与复现

@@ -1,0 +1,15 @@
+diff --git a/examples/showcase/openmuse/app/lib/pages/remote/take_control_page.dart b/examples/showcase/openmuse/app/lib/pages/remote/take_control_page.dart
+index 63289fd..2714805 100644
+--- a/examples/showcase/openmuse/app/lib/pages/remote/take_control_page.dart
++++ b/examples/showcase/openmuse/app/lib/pages/remote/take_control_page.dart
+@@ -768,6 +768,10 @@ class _RemoteScreen extends StatelessWidget {
+         Offset? doubleTapAt;
+ 
+         return GestureDetector(
++          // A semantic tap activates the centre of this whole surface. Remote
++          // input needs the physical touch position; toolbar actions keep their
++          // own accessibility semantics.
++          excludeFromSemantics: true,
+           onTapUp: (d) => onTap(d.localPosition),
+           onDoubleTapDown: (d) => doubleTapAt = d.localPosition,
+           onDoubleTap: () {
