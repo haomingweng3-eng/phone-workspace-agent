@@ -67,11 +67,12 @@ Android 对话、分享与文件入口
 
 ## 当前状态
 
-现有原型包含 Android 任务入口、日历执行与回读、工作区异步任务及文件回传等基础。持久浏览器会话已有本地验证。真实邮箱登录与草稿、远程画面接管、完整真机端到端演示仍待实现或验证。当前通知解析包含规则方法，不能当作已经完成端侧模型能力。
+现有原型包含 Android 任务入口、日历执行与回读、工作区异步任务及文件回传等基础。持久浏览器会话已有本地验证；ARM Linux 虚拟机已通过应用控制接口完成真实截图、点击、输入和保存回读。真实邮箱登录与草稿、手机触控接管、完整真机端到端演示仍待实现或验证。当前通知解析包含规则方法，不能当作已经完成端侧模型能力。
 
 ## 技术依据与验证
 
 - [前端方向：简洁对话、手机布局与几何角色](docs/frontend-design-direction.md)
+- [虚拟机控制链路、实测结果与模型 API 边界](docs/vm-control-runtime.md)
 - [单用户 Demo 的源码选型与复现入口](docs/single-user-code-selection.md)
 - [本机与虚拟机部署决策及真实测试](docs/workspace-deployment-decision.md)
 - [OpenMuse 客户端与工作区的本机复现步骤](docs/openmuse-local-reproduction.md)
