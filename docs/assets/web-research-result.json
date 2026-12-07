@@ -1,0 +1,19 @@
+{
+  "ui_submission": true,
+  "artifact_downloaded": true,
+  "bytes": 1569,
+  "sha256": "03af0820172e09f3599b07b48e790c9132aaa7f8eb61dab07c5ae86a27a3089c",
+  "page_errors": [],
+  "planning": "live development assistant",
+  "model_api_called": false,
+  "download_matches_vm": true,
+  "native_browser_pages": [
+    "https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse",
+    "https://docs.grok.com/grok-bot/computer-and-apps"
+  ],
+  "browser_screenshot_png_bytes": 186248,
+  "proxy_domain_exceptions": [
+    "muse.ai",
+    "docs.grok.com"
+  ]
+}

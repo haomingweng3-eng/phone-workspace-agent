@@ -73,6 +73,8 @@ Android 对话、分享与文件入口
 
 ## 技术依据与验证
 
+- [真实网页到文档任务及浏览器接管修复](docs/browser-handoff-and-research.md)
+
 - [前端方向：简洁对话、手机布局与几何角色](docs/frontend-design-direction.md)
 - [虚拟机控制链路、实测结果与模型 API 边界](docs/vm-control-runtime.md)
 - [聊天附件到 Linux 工作区再交付文件的真实联调](docs/chat-file-delivery-probe.md)

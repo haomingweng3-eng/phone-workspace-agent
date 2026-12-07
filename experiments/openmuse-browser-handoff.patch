@@ -1,0 +1,140 @@
+--- a/examples/showcase/openmuse/server/openmuse/agent.py
++++ b/examples/showcase/openmuse/server/openmuse/agent.py
+@@ -25,6 +25,7 @@
+ from work_agent_sdk.models import OpenAICompatible, Qwen
+ 
+ from openmuse.config import Settings
++from openmuse.browser_handoff import CoordinatedBrowserUse
+ from openmuse.db import User
+ from openmuse.document_tools import read_document, save_document
+ from openmuse.files import guess_mime, save_upload
+@@ -158,6 +159,11 @@
+ 
+ 
+ class Safety(Hooks):
++    async def before_model(self, ctx, request):
++        user = await user_of(ctx)
++        if user is not None:
++            await app_state().browser_handoff.observe_plan(user.id, ctx.session_id)
++
+     async def before_tool(self, ctx, call):
+         if call.name != "shell" and call.name not in SUBMITTING:
+             return None
+@@ -249,7 +255,7 @@
+             ask_user,
+             *([Gate(Shell(timeout=30), "workspace")] if not settings.files_only else []),
+             Gate(files, "workspace"),
+-            Gate(BrowserUse(), "browser"),
++            Gate(CoordinatedBrowserUse(), "browser"),
+             Gate(ComputerUse(), "computer"),
+             Scheduler(timezone=settings.timezone),
+         ],
+--- a/examples/showcase/openmuse/server/openmuse/state.py
++++ b/examples/showcase/openmuse/server/openmuse/state.py
+@@ -1,7 +1,9 @@
+ from __future__ import annotations
+ 
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from typing import TYPE_CHECKING, Any
++
++from openmuse.browser_handoff import BrowserHandoff
+ 
+ if TYPE_CHECKING:
+     from work_agent_sdk import Runner
+@@ -18,6 +20,7 @@
+     runner: Runner | None = None
+     relay: Relay | None = None
+     model: Any = None
++    browser_handoff: BrowserHandoff = field(default_factory=BrowserHandoff)
+ 
+ 
+ _state: AppState | None = None
+--- a/examples/showcase/openmuse/server/openmuse/api/control.py
++++ b/examples/showcase/openmuse/server/openmuse/api/control.py
+@@ -180,7 +180,14 @@
+             await websocket.send_bytes(frame.image)
+ 
+     pushing: asyncio.Task | None = None
++    browser_claimed = False
+     try:
++        if not on_computer:
++            browser_claimed = await state.browser_handoff.claim(user.id)
++            if not browser_claimed:
++                await websocket.send_json({"type": "closed", "reason": "浏览器正在由另一个客户端接管"})
++                await websocket.close()
++                return
+         if on_computer:
+             await resource.take_control(timeout=60)
+         pushing = asyncio.create_task(push_frames())
+@@ -216,6 +223,8 @@
+         with contextlib.suppress(Exception):
+             await websocket.send_json({"type": "closed", "reason": "Lost connection to your computer"})
+     finally:
++        if browser_claimed:
++            state.browser_handoff.release(user.id)
+         if pushing is not None:
+             pushing.cancel()
+             with contextlib.suppress(asyncio.CancelledError, Exception):
+diff --git a/examples/showcase/openmuse/server/openmuse/browser_handoff.py b/examples/showcase/openmuse/server/openmuse/browser_handoff.py
+new file mode 100644
+index 0000000..eb3dfef
+--- /dev/null
++++ b/examples/showcase/openmuse/server/openmuse/browser_handoff.py
+@@ -0,0 +1,56 @@
++"""One input owner per user's shared browser, across chats and clients."""
++import asyncio
++from collections import defaultdict
++from contextlib import asynccontextmanager
++
++from work_agent_sdk import BrowserUse, ToolError
++
++
++class BrowserHandoff:
++    def __init__(self):
++        self._locks = defaultdict(asyncio.Lock)
++        self._human = set()
++        self._versions = defaultdict(int)
++        self._plans = {}
++
++    async def claim(self, user_id):
++        if user_id in self._human:
++            return False
++        self._human.add(user_id)
++        try:
++            await self._locks[user_id].acquire()
++        except BaseException:
++            self._human.discard(user_id)
++            raise
++        return True
++
++    def release(self, user_id):
++        self._versions[user_id] += 1
++        self._human.remove(user_id)
++        self._locks[user_id].release()
++
++    async def observe_plan(self, user_id, session_id):
++        async with self._locks[user_id]:
++            self._plans[session_id] = self._versions[user_id]
++
++    @asynccontextmanager
++    async def agent_action(self, user_id, session_id):
++        planned = self._plans.get(session_id, self._versions[user_id])
++        async with self._locks[user_id]:
++            if planned != self._versions[user_id]:
++                raise ToolError(
++                    'The user took control after this plan was created. Read the current page before planning another action.',
++                    code='user_took_control',
++                )
++            yield
++
++
++class CoordinatedBrowserUse(BrowserUse):
++    async def _run(self, browser, member, args, *, takeover):
++        from openmuse.state import app_state
++        state = app_state()
++        chat = state.db.chat(browser.session_ref.root_id)
++        if chat is None:
++            raise ToolError('Could not find the browser owner', code='no_user')
++        async with state.browser_handoff.agent_action(chat.user_id, browser.owner):
++            return await super()._run(browser, member, args, takeover=takeover)

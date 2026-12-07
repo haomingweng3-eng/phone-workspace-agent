@@ -1,0 +1,9 @@
+{
+  "real_browser_frame": true,
+  "second_controller_rejected": true,
+  "agent_waited_during_user_control": true,
+  "stale_action_rejected_after_release": true,
+  "fresh_observation_succeeded": true,
+  "new_plan_navigation_succeeded": true,
+  "model_api_called": false
+}

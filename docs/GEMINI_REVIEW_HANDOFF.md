@@ -12,6 +12,8 @@
 
 两份首轮产物分别1792、805字节，简短版331字节；下载件与VM文件逐字节一致，原稿哈希未变。邮件没有发送。这验证开发协作规划与真实执行，不是独立模型评测或商业产品速度对照。
 
+后续已补上[真实网页任务与浏览器接管修复](browser-handoff-and-research.md)：通过原生浏览器读取两份官方说明，生成带来源的笔记并下载；同时修复人工接管期间Agent仍可导航的缺陷。执行层现在互斥，并在归还后拒绝旧计划、要求重新观察。
+
 ## 实际架构
 
 ```text
@@ -35,7 +37,7 @@ Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmus
 | 原生文档工具、工作区开关、命令模式 | 上游 `openmuse/document_tools.py`、`agent.py`、`resources.py`、`probe_native_documents.py` |
 | 连续上下文、刷新、文件下载 | `probe_assisted_ui.py`、`probe_followup_ui.py`、`assets/followup-result.json` |
 | 真实桌面输入与保存 | `probe_mobile_control.py`、`assets/mobile-control-result.json` |
-| 源码可复现性 | 5份补丁、`assets/source-reproduction-result.json`：干净上游应用后18个改动文件及5个新源码文件逐字节匹配 |
+| 源码可复现性 | 6份补丁、`assets/source-reproduction-result.json`：干净上游应用后20个改动文件及6个新源码文件逐字节匹配 |
 | 产品与商业实现研究 | [Muse/Grok Bot研究](product-architecture-research.md)、[开发协作说明](development-assisted-demo.md) |
 
 ## 启动与复现

@@ -5,8 +5,9 @@
     "workagent-browser-image-format.patch",
     "openmuse-chat-first-ui.patch",
     "openmuse-same-origin-web.patch",
-    "openmuse-document-tools.patch"
+    "openmuse-document-tools.patch",
+    "openmuse-browser-handoff.patch"
   ],
-  "tracked_changed_files_matching": 18,
-  "new_source_files_matching": 5
+  "tracked_changed_files_matching": 20,
+  "new_source_files_matching": 6
 }
