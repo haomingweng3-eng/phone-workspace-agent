@@ -1,0 +1,34 @@
+{
+  "stage": "execution-and-file-delivery-foundation",
+  "date": "2026-12-07",
+  "upstream_revision": "b6185c674266d7d755330583a1297efa284feeb6",
+  "model_api_called": false,
+  "ui": {
+    "actual_login": true,
+    "actual_file_chooser_upload": true,
+    "message_post_status": 200,
+    "chat_file_card": true,
+    "reload_then_reselect_restore": true,
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "actual_download_bytes": 59,
+    "download_equals_random_upload": true,
+    "sha256": "887fb47a78f8f71404a258773e24b267182fa546b3ccb7983e273accce9951d3",
+    "submit_through_test_refresh_resize_and_download_ms": 2028,
+    "page_error_count": 0
+  },
+  "http_probe": {
+    "bytes": 88,
+    "upload_to_verified_download_ms": 81,
+    "unauthenticated_download_rejected": true
+  },
+  "limitations": [
+    "fixed tool plan only",
+    "no document generation or content analysis",
+    "responsive browser test is not Android device test",
+    "file chooser tile needs screenshot-derived coordinate in this automation",
+    "no in-flight task crash recovery verification"
+  ]
+}

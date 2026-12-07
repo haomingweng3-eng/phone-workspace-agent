@@ -24,4 +24,4 @@ OPENMUSE_MODEL=fixed-file-delivery-probe \
 
 确认测试 guest 已重新连接，再从本仓库执行 `experiments/probe_chat_file_delivery.py`，使用 SDK `.venv` Python。要求前轮控制测试保存的私有账号文件 `/tmp/orca-vm-probe-session.json` 仍有效。脚本不会输出凭据；输出文件编号只写入本地 `/tmp/orca-file-delivery-probe-result.json`。
 
-未覆盖：Flutter 文件卡片显示/点击、刷新后恢复成果物、模型 API 生成文件、中文内容分析、真实邮箱或后台重启恢复。下一步先验证实际 UI 中成果物可打开，再替换固定计划为真实模型工具循环。
+后续已通过 Flutter 实际附件选择/上传、消息发送、卡片显示、刷新后重新选择会话恢复、手机宽度卡片点击下载和字节核对，见 [第一阶段交接证据](GEMINI_REVIEW_HANDOFF.md)。模型 API 生成文件、中文内容分析、真实邮箱与后台执行中断恢复仍未覆盖。
