@@ -5,7 +5,7 @@ Resets only its dedicated browser tab using the visible address control. The tap
 is derived from the recorded 390x844 screenshot, not a general webpage locator.
 No model API, daily browser profile, account login or external send is used.
 """
-import json,re,hashlib,time
+import json,re,hashlib,os,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 state=json.loads(Path('/tmp/orca-native-probe-session.json').read_text())
@@ -25,7 +25,7 @@ with sync_playwright() as p:
   ws.on('framereceived',received);ws.on('framesent',sending)
  page.on('websocket',opened)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('https://127.0.0.1:18443',wait_until='domcontentloaded')
+ page.goto(os.environ.get('ORCA_UI_URL','https://127.0.0.1:18443'),wait_until='domcontentloaded')
  page.locator('flt-glass-pane').wait_for(state='attached')
  page.get_by_role('button',name='Enable accessibility').dispatch_event('click')
  for label,value in [('Email',state['email']),('Password',state['password'])]:

@@ -67,6 +67,8 @@ python3 experiments/run_demo.py \
 
 本机打开 `http://127.0.0.1:18870` 注册账号、配对执行设备。已有数据目录与设备正在运行时不要再启动同一份服务。Mac本地VM的启动和配对见 [运行环境](vm-control-runtime.md)。TLS参数和局域网绑定见 `run_demo.py --help`；正式手机访问需可信证书或USB转发。开发自签证书只保存在本机 `/tmp/orca-demo-tls`。
 
+真机连接步骤与验收项见[Android USB接入](android-usb-demo.md)。回环入口的实际页面和接管已预检，USB转发尚未执行。
+
 开发助手用 `assisted_planner.py pending/read/answer` 处理队列，详见 [使用方式](development-assisted-demo.md)。关闭本聊天不会让开发助手变成常驻模型服务；独立运行需要接模型API。`--planner api`走原有供应商配置与同一套正式工具，真实供应商兼容性仍待实测。
 
 ## 仍影响最终产品的缺口
