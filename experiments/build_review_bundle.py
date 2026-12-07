@@ -39,6 +39,8 @@ for name in subprocess.check_output(["git", "ls-files"], cwd=sdk, text=True).spl
         add(sdk / name, "upstream/WorkAgentSDK/" + name)
 add(sdk / "work_agent_sdk/browser/driver/images.py", "upstream/WorkAgentSDK/work_agent_sdk/browser/driver/images.py")
 app = sdk / "examples/showcase/openmuse/app"
+for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "test/assistant_status_test.dart"):
+    add(app / name, "upstream/WorkAgentSDK/examples/showcase/openmuse/app/" + name)
 for parent in ("web", "build/web"):
     for path in (app / parent).rglob("*"):
         if path.is_file():

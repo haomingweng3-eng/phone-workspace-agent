@@ -1,0 +1,458 @@
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/home_page.dart b/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
+index 88cf628..36c2047 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
+@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
+ import 'package:file_picker/file_picker.dart';
+ 
+ import '../../api/api_client.dart';
++import '../../models/assistant_status.dart';
+ import '../../glass/glass_toast.dart';
+ import '../../models/chat_models.dart';
+ import '../../state/chat_store.dart';
+@@ -408,7 +409,7 @@ class _HomePageState extends State<HomePage> {
+     final topInset = padding.top + ChatHeader.height + 8;
+     final composerBottom = keyboardOpen
+         ? keyboard + 8
+-        : AppLayout.tabBarHeight + AppLayout.tabBarBottomGap(context) + 10;
++        : padding.bottom + 18;
+     final extras = _attachments.isNotEmpty ? Composer.extrasSpace : 0.0;
+     final contentBottom = composerBottom + _composerHeight + extras + 20;
+ 
+@@ -481,6 +482,10 @@ class _HomePageState extends State<HomePage> {
+           right: 0,
+           child: ChatHeader(
+             cloud: store.cloud,
++            status: assistantStatus(waiting: session.waiting,
++              running: session.running || session.queued > 0,
++              online: store.cloud.online, error: session.lastError),
++            running: session.running,
+             menuIcon: wide ? Icons.view_sidebar_outlined : Icons.notes_rounded,
+             onMenu: () => _onMenu(wide),
+             onConnections: () {
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
+index 2bc1636..ac72144 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
+@@ -1,6 +1,8 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../../../glass/glass_controls.dart';
++import '../../../glass/assistant_avatar.dart';
++import '../../../state/navigation.dart';
+ import '../../../glass/glass_presets.dart';
+ import '../../../glass/glass_surface.dart';
+ import '../../../glass/pressable.dart';
+@@ -11,6 +13,8 @@ class ChatHeader extends StatelessWidget {
+   const ChatHeader({
+     super.key,
+     required this.cloud,
++    required this.status,
++    required this.running,
+     required this.onMenu,
+     this.menuIcon = Icons.notes_rounded,
+     required this.onConnections,
+@@ -18,6 +22,8 @@ class ChatHeader extends StatelessWidget {
+   });
+ 
+   final CloudConnections cloud;
++  final String status;
++  final bool running;
+   final VoidCallback onMenu;
+ 
+   final IconData menuIcon;
+@@ -44,7 +50,40 @@ class ChatHeader extends StatelessWidget {
+                 size: _capsuleHeight,
+                 onTap: onMenu,
+               ),
+-              const Spacer(),
++              const SizedBox(width: 12),
++              Expanded(
++                child: Row(
++                  children: [
++                    AssistantAvatar(size: 36, active: running),
++                    const SizedBox(width: 8),
++                    Expanded(
++                      child: Column(
++                        mainAxisAlignment: MainAxisAlignment.center,
++                        crossAxisAlignment: CrossAxisAlignment.start,
++                        children: [
++                          const Text(
++                            '语指事成',
++                            maxLines: 1,
++                            style: TextStyle(
++                              fontSize: 15,
++                              fontWeight: FontWeight.w600,
++                            ),
++                          ),
++                          Text(
++                            status,
++                            maxLines: 1,
++                            overflow: TextOverflow.ellipsis,
++                            style: const TextStyle(
++                              fontSize: 11,
++                              color: AppColors.inkSecondary,
++                            ),
++                          ),
++                        ],
++                      ),
++                    ),
++                  ],
++                ),
++              ),
+               GlassSurface(
+                 settings: GlassPresets.control,
+                 radius: _capsuleHeight / 2,
+@@ -62,6 +101,21 @@ class ChatHeader extends StatelessWidget {
+                         badge: _StatusDot(state: cloud.overall),
+                       ),
+                     ),
++                    PopupMenuButton<int>(
++                      tooltip: '更多',
++                      icon: const Icon(Icons.more_horiz_rounded),
++                      onSelected: (value) => ShellScope.read(context).go(value),
++                      itemBuilder: (_) => const [
++                        PopupMenuItem(
++                          value: ShellNavigation.activity,
++                          child: Text('任务记录'),
++                        ),
++                        PopupMenuItem(
++                          value: ShellNavigation.profile,
++                          child: Text('设置'),
++                        ),
++                      ],
++                    ),
+                     _CapsuleButton(
+                       icon: Icons.edit_outlined,
+                       semanticLabel: 'New chat',
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart
+index 9dbd0b1..fa9e5bf 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart
+@@ -1,7 +1,6 @@
+ import 'package:flutter/material.dart';
+ 
+-import '../../../data/mock_data.dart';
+-import '../../../glass/pressable.dart';
++import '../../../glass/assistant_avatar.dart';
+ import '../../../theme/app_theme.dart';
+ 
+ class WelcomeView extends StatelessWidget {
+@@ -33,8 +32,10 @@ class WelcomeView extends StatelessWidget {
+                 child: Column(
+                   mainAxisSize: MainAxisSize.min,
+                   children: [
++                    const AssistantAvatar(size: 88),
++                    const SizedBox(height: 24),
+                     const Text(
+-                      'What should I\nwork on today?',
++                      '今天想交给我什么事？',
+                       textAlign: TextAlign.center,
+                       style: TextStyle(
+                         fontSize: 28,
+@@ -46,8 +47,7 @@ class WelcomeView extends StatelessWidget {
+                     ),
+                     const SizedBox(height: 14),
+                     const Text(
+-                      'I can browse the web, use the apps on your computer, '
+-                      'work with files and check in on a schedule.',
++                      '从一句话或一份文件开始，\n进度和结果都在这里。',
+                       textAlign: TextAlign.center,
+                       style: TextStyle(
+                         fontSize: 15,
+@@ -55,15 +55,6 @@ class WelcomeView extends StatelessWidget {
+                         color: AppColors.inkSecondary,
+                       ),
+                     ),
+-                    const SizedBox(height: 30),
+-                    for (final suggestion in MockData.suggestions)
+-                      Padding(
+-                        padding: const EdgeInsets.only(bottom: 10),
+-                        child: _SuggestionPill(
+-                          label: suggestion.label,
+-                          onTap: () => onSuggestion(suggestion.prompt),
+-                        ),
+-                      ),
+                   ],
+                 ),
+               ),
+@@ -74,38 +65,3 @@ class WelcomeView extends StatelessWidget {
+     );
+   }
+ }
+-
+-class _SuggestionPill extends StatelessWidget {
+-  const _SuggestionPill({required this.label, required this.onTap});
+-
+-  final String label;
+-  final VoidCallback onTap;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    return Pressable(
+-      onTap: onTap,
+-      semanticLabel: label,
+-      pressedScale: 0.97,
+-      child: Container(
+-        width: double.infinity,
+-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+-        decoration: const ShapeDecoration(
+-          color: Color(0xB3EDEDF2),
+-          shape: StadiumBorder(),
+-        ),
+-        child: Text(
+-          label,
+-          textAlign: TextAlign.center,
+-          maxLines: 1,
+-          overflow: TextOverflow.ellipsis,
+-          style: const TextStyle(
+-            fontSize: 15,
+-            fontWeight: FontWeight.w600,
+-            color: AppColors.ink,
+-          ),
+-        ),
+-      ),
+-    );
+-  }
+-}
+diff --git a/examples/showcase/openmuse/app/lib/pages/root_shell.dart b/examples/showcase/openmuse/app/lib/pages/root_shell.dart
+index 9cc8b51..77f0c25 100644
+--- a/examples/showcase/openmuse/app/lib/pages/root_shell.dart
++++ b/examples/showcase/openmuse/app/lib/pages/root_shell.dart
+@@ -1,7 +1,4 @@
+ import 'package:flutter/material.dart';
+-
+-import '../glass/app_tab_bar.dart';
+-import '../state/activity_store.dart';
+ import '../state/navigation.dart';
+ import '../theme/app_theme.dart';
+ import 'activity/activity_page.dart';
+@@ -10,33 +7,10 @@ import 'profile/profile_page.dart';
+ 
+ class RootShell extends StatelessWidget {
+   const RootShell({super.key});
+-
+-  List<AppTabItem> _tabs(bool attention) => [
+-    const AppTabItem(
+-      icon: Icons.chat_bubble_outline_rounded,
+-      activeIcon: Icons.chat_bubble_rounded,
+-      label: 'Home',
+-    ),
+-    AppTabItem(
+-      icon: Icons.bolt_outlined,
+-      activeIcon: Icons.bolt_rounded,
+-      label: 'Activity',
+-      badge: attention,
+-    ),
+-    const AppTabItem(
+-      icon: Icons.person_outline_rounded,
+-      activeIcon: Icons.person_rounded,
+-      label: 'Profile',
+-    ),
+-  ];
+-
+   @override
+   Widget build(BuildContext context) {
+     final navigation = ShellScope.of(context);
+     final index = navigation.value;
+-    final attention = ActivityScope.of(context).attentionCount > 0;
+-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+-
+     return Scaffold(
+       backgroundColor: AppColors.canvas,
+       resizeToAvoidBottomInset: false,
+@@ -52,42 +26,16 @@ class RootShell extends StatelessWidget {
+               ],
+             ),
+           ),
+-          Positioned(
+-            left: 0,
+-            right: 0,
+-            bottom: AppLayout.tabBarBottomGap(context),
+-            child: IgnorePointer(
+-              ignoring: keyboardOpen,
+-              child: AnimatedSlide(
+-                offset: keyboardOpen ? const Offset(0, 1.8) : Offset.zero,
+-                duration: const Duration(milliseconds: 260),
+-                curve: Curves.easeOutCubic,
+-                child: AnimatedOpacity(
+-                  opacity: keyboardOpen ? 0 : 1,
+-                  duration: const Duration(milliseconds: 180),
+-                  child: Center(
+-                    child: ConstrainedBox(
+-                      constraints: const BoxConstraints(
+-                        maxWidth: AppLayout.tabBarMaxWidth,
+-                      ),
+-                      child: Padding(
+-                        padding: const EdgeInsets.symmetric(horizontal: 28),
+-                        child: AppTabBar(
+-                          items: _tabs(attention),
+-                          currentIndex: index,
+-                          onChanged: (tab) {
+-                            if (tab == index) return;
+-                            FocusManager.instance.primaryFocus?.unfocus();
+-                            navigation.go(tab);
+-                          },
+-                        ),
+-                      ),
+-                    ),
+-                  ),
+-                ),
++          if (index != ShellNavigation.home)
++            Positioned(
++              top: MediaQuery.paddingOf(context).top + 8,
++              left: 12,
++              child: IconButton.filledTonal(
++                tooltip: '返回对话',
++                onPressed: () => navigation.go(ShellNavigation.home),
++                icon: const Icon(Icons.arrow_back_rounded),
+               ),
+             ),
+-          ),
+         ],
+       ),
+     );
+diff --git a/examples/showcase/openmuse/app/lib/theme/app_theme.dart b/examples/showcase/openmuse/app/lib/theme/app_theme.dart
+index 5a52a34..057693c 100644
+--- a/examples/showcase/openmuse/app/lib/theme/app_theme.dart
++++ b/examples/showcase/openmuse/app/lib/theme/app_theme.dart
+@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
+ class AppInfo {
+   AppInfo._();
+ 
+-  static const String name = 'OpenMuse';
++  static const String name = '语指事成';
+ }
+ 
+ class AppColors {
+@@ -41,7 +41,7 @@ class AppLayout {
+   static const double formWidth = 400;
+ 
+   static const double sidebarBreakpoint = 900;
+-  static const double sidebarWidth = 320;
++  static const double sidebarWidth = 300;
+ 
+   static bool isWide(double width) => width >= sidebarBreakpoint;
+ 
+diff --git a/examples/showcase/openmuse/app/lib/glass/assistant_avatar.dart b/examples/showcase/openmuse/app/lib/glass/assistant_avatar.dart
+new file mode 100644
+index 0000000..e6349f5
+--- /dev/null
++++ b/examples/showcase/openmuse/app/lib/glass/assistant_avatar.dart
+@@ -0,0 +1,81 @@
++import 'package:flutter/material.dart';
++
++/// Original geometric character; no third-party sprite assets.
++class AssistantAvatar extends StatelessWidget {
++  const AssistantAvatar({
++    super.key,
++    this.size = 44,
++    this.seed = 0,
++    this.active = false,
++  });
++  final double size;
++  final int seed;
++  final bool active;
++  static const palette = [
++    Color(0xFF9257F4),
++    Color(0xFF16B5A1),
++    Color(0xFFFFC900),
++    Color(0xFF9A6A36),
++    Color(0xFF242329),
++  ];
++  @override
++  Widget build(BuildContext context) => Semantics(
++    label: '助手角色',
++    image: true,
++    child: CustomPaint(
++      size: Size.square(size),
++      painter: _CharacterPainter(
++        palette[seed.abs() % palette.length],
++        seed.abs() % 3,
++        active,
++      ),
++    ),
++  );
++}
++
++class _CharacterPainter extends CustomPainter {
++  _CharacterPainter(this.color, this.shape, this.active);
++  final Color color;
++  final int shape;
++  final bool active;
++  @override
++  void paint(Canvas canvas, Size size) {
++    canvas.save();
++    canvas.scale(size.width / 100, size.height / 100);
++    final paint = Paint()..color = color;
++    if (shape == 0) {
++      canvas.drawCircle(const Offset(50, 50), 45, paint);
++    } else if (shape == 1) {
++      canvas.drawCircle(const Offset(32, 59), 28, paint);
++      canvas.drawCircle(const Offset(48, 36), 29, paint);
++      canvas.drawCircle(const Offset(71, 54), 27, paint);
++      canvas.drawCircle(const Offset(54, 70), 24, paint);
++    } else {
++      canvas.translate(50, 50);
++      canvas.rotate(-0.15);
++      canvas.drawRRect(
++        RRect.fromRectAndRadius(
++          const Rect.fromLTWH(-41, -40, 82, 80),
++          const Radius.circular(25),
++        ),
++        paint,
++      );
++      canvas.translate(-50, -50);
++    }
++    final eyes = Paint()..color = Colors.white;
++    for (final x in [37.0, 59.0]) {
++      canvas.drawRRect(
++        RRect.fromRectAndRadius(
++          Rect.fromLTWH(x, active ? 35 : 39, 9, active ? 24 : 21),
++          const Radius.circular(5),
++        ),
++        eyes,
++      );
++    }
++    canvas.restore();
++  }
++
++  @override
++  bool shouldRepaint(_CharacterPainter old) =>
++      color != old.color || shape != old.shape || active != old.active;
++}
+diff --git a/examples/showcase/openmuse/app/lib/models/assistant_status.dart b/examples/showcase/openmuse/app/lib/models/assistant_status.dart
+new file mode 100644
+index 0000000..461f996
+--- /dev/null
++++ b/examples/showcase/openmuse/app/lib/models/assistant_status.dart
+@@ -0,0 +1,12 @@
++String assistantStatus({
++  required bool waiting,
++  required bool running,
++  required bool online,
++  String? error,
++}) {
++  if (error != null && error.isNotEmpty) return '任务遇到问题';
++  if (waiting) return '等待你确认';
++  if (!online) return '工作电脑未连接';
++  if (running) return '正在处理';
++  return '随时可以开始';
++}
+diff --git a/examples/showcase/openmuse/app/test/assistant_status_test.dart b/examples/showcase/openmuse/app/test/assistant_status_test.dart
+new file mode 100644
+index 0000000..c5a3a5c
+--- /dev/null
++++ b/examples/showcase/openmuse/app/test/assistant_status_test.dart
+@@ -0,0 +1,11 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:openmuse/models/assistant_status.dart';
++void main() {
++  test('waiting and failure do not get reported as running or success', () {
++    expect(assistantStatus(waiting: true, running: true, online: true), '等待你确认');
++    expect(assistantStatus(waiting: false, running: true, online: true, error: 'lost'), '任务遇到问题');
++    expect(assistantStatus(waiting: false, running: false, online: false), '工作电脑未连接');
++    expect(assistantStatus(waiting: false, running: true, online: true), '正在处理');
++    expect(assistantStatus(waiting: false, running: false, online: true), '随时可以开始');
++  });
++}
