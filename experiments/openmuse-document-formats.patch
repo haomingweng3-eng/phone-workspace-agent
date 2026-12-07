@@ -1,0 +1,90 @@
+--- a/examples/showcase/openmuse/server/openmuse/document_tools.py
++++ b/examples/showcase/openmuse/server/openmuse/document_tools.py
+@@ -1,12 +1,84 @@
+ """Native workspace document tools, shared by every planner provider."""
++import asyncio
++from io import BytesIO
++from pathlib import PurePosixPath
+ from typing import Annotated
++
+ from pydantic import Field
+ from work_agent_sdk import tool
+ 
+ 
+-@tool(description="Read a UTF-8 text document from the workspace.", requires=["workspace"])
+-async def read_document(ctx, path: Annotated[str, Field(description="Relative workspace path")]) -> str:
+-    return (await ctx.workspace.files.read_file(path, 1024 * 1024)).decode("utf-8")
++MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
++
++
++def document_text(data: bytes, path: str, page_start: int = 1, page_end: int | None = None) -> str:
++    """Extract document content, keeping source locations and partial-read limits."""
++    suffix = PurePosixPath(path).suffix.lower()
++    if suffix == ".pdf":
++        from pypdf import PdfReader
++
++        reader = PdfReader(BytesIO(data))
++        if reader.is_encrypted and not reader.decrypt(""):
++            raise ValueError("PDF is password protected; provide an unlocked copy.")
++        total = len(reader.pages)
++        end = min(page_end if page_end is not None else page_start + 19, total)
++        if page_start < 1 or page_start > end:
++            raise ValueError(f"Invalid PDF page range; document has {total} pages.")
++        parts = [f"[PDF text layer: pages {page_start}-{end} of {total}]"]
++        readable = False
++        for index in range(page_start - 1, end):
++            text = (reader.pages[index].extract_text(extraction_mode="layout", layout_mode_space_vertically=False) or "").strip()
++            if text:
++                readable = True
++            parts.append(f"[Page {index + 1}]\n" + (text or "[No text extracted: image-only or blank page; inspect or use OCR.]"))
++        if not readable:
++            raise ValueError("No PDF text layer found in the selected pages. They may be scanned or blank; OCR or visual inspection is required. No content was read.")
++        if end < total:
++            parts.append(f"[Partial document: call read_document with page_start={end + 1} to continue.]")
++        return "\n\n".join(parts)
++
++    if page_start != 1 or page_end is not None:
++        raise ValueError("Page ranges apply only to PDF files.")
++    if suffix == ".docx":
++        from docx import Document
++        from docx.table import Table
++
++        document = Document(BytesIO(data))
++        parts = ["[DOCX body paragraphs and tables; not a rendered layout.]"]
++        has_content = False
++        for block in document.iter_inner_content():
++            if isinstance(block, Table):
++                rows = [" | ".join(cell.text.replace("\n", " / ") for cell in row.cells) for row in block.rows]
++                text = "[Table]\n" + "\n".join(rows)
++            else:
++                text = block.text
++            if text.strip():
++                has_content = True
++                parts.append(text)
++        if not has_content:
++            raise ValueError("No DOCX body text or tables found; image text requires OCR.")
++        if document.inline_shapes:
++            parts.append("[This DOCX includes inline images; image text was not extracted.]")
++        extra_parts = {part.partname for part in document.part.package.parts}
++        if any(str(name) in ("/word/footnotes.xml", "/word/endnotes.xml") for name in extra_parts):
++            parts.append("[Footnotes/endnotes exist and were not extracted by this body-text reader.]")
++        if document.element.xpath(".//w:ins | .//w:del"):
++            parts.append("[Tracked changes exist; this extraction is not a complete revision review.]")
++        return "\n\n".join(parts)
++    if suffix in {".doc", ".ppt", ".pptx", ".xls", ".xlsx", ".odt", ".rtf"}:
++        raise ValueError(f"{suffix} is not supported by read_document; provide PDF, DOCX or UTF-8 text.")
++    return data.decode("utf-8")
++
++
++@tool(description="Read UTF-8 text, PDF text layers, or DOCX body paragraphs/tables from the workspace. PDF defaults to 20 pages and reports its range; use page_start/page_end to continue. Does not OCR images or read legacy DOC/PPT/XLS.", requires=["workspace"])
++async def read_document(
++    ctx,
++    path: Annotated[str, Field(description="Relative workspace path")],
++    page_start: Annotated[int, Field(ge=1, description="First PDF page (1-based)")] = 1,
++    page_end: Annotated[int | None, Field(ge=1, description="Last PDF page; default reads up to 20 pages")] = None,
++) -> str:
++    data = await ctx.workspace.files.read_file(path, MAX_DOCUMENT_BYTES)
++    return await asyncio.to_thread(document_text, data, path, page_start, page_end)
+ 
+ 
+ @tool(description="Save a UTF-8 text or Markdown document in the workspace. Use share_file afterwards to deliver it.", requires=["workspace"])

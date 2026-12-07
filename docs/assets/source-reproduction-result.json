@@ -8,7 +8,8 @@
     "openmuse-document-tools.patch",
     "openmuse-browser-handoff.patch",
     "openmuse-reconnect.patch",
-    "openmuse-remote-touch.patch"
+    "openmuse-remote-touch.patch",
+    "openmuse-document-formats.patch"
   ],
   "tracked_changed_files_matching": 26,
   "new_source_files_matching": 7

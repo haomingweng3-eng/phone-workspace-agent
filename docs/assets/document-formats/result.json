@@ -1,0 +1,19 @@
+{
+  "before_fix_all_three_failed_utf8_decode": true,
+  "pdf_two_pages_read": true,
+  "docx_body_and_table_read_in_order": true,
+  "scan_explicitly_reports_ocr_required": true,
+  "ui_upload_and_download": true,
+  "download_matches_mac_file": true,
+  "output_bytes": 1740,
+  "output_sha256": "2370d4b24ba10064a9bcd22a3c68d08eb3da089b8277a44271e2f1e0473313bd",
+  "pure_extractor_pdf_page_range_check": true,
+  "page_errors": [],
+  "model_api_called": false,
+  "physical_phone_tested": false,
+  "planning": "live development assistant",
+  "versions": {
+    "pypdf": "7.3.0",
+    "python-docx": "1.2.0"
+  }
+}

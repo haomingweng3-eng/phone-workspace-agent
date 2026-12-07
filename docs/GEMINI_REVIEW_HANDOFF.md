@@ -22,6 +22,8 @@
 
 已完成[Mac浏览器接管触点修复](native-browser-takeover.md)：修复Web无障碍导致点击落在画面中心的问题，真实点击后页面跳转、归还，并由助手重新读取新页面。
 
+已补上[PDF与Word读取](document-formats.md)：同一正式文档工具支持PDF文本层和DOCX正文表格，分页和扫描件不能读取的情况明确标注，实际上传到下载闭环已通过。
+
 ## 实际架构
 
 ```text
@@ -45,7 +47,7 @@ Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmus
 | 原生文档工具、工作区开关、命令模式 | 上游 `openmuse/document_tools.py`、`agent.py`、`resources.py`、`probe_native_documents.py` |
 | 连续上下文、刷新、文件下载 | `probe_assisted_ui.py`、`probe_followup_ui.py`、`assets/followup-result.json` |
 | 真实桌面输入与保存 | `probe_mobile_control.py`、`assets/mobile-control-result.json` |
-| 源码可复现性 | 8份补丁、`assets/source-reproduction-result.json`：干净上游应用后26个改动文件及7个新源码文件逐字节匹配 |
+| 源码可复现性 | 9份补丁、`assets/source-reproduction-result.json`：干净上游应用后26个改动文件及7个新源码文件逐字节匹配 |
 | 产品与商业实现研究 | [Muse/Grok Bot研究](product-architecture-research.md)、[开发协作说明](development-assisted-demo.md) |
 
 ## 启动与复现
@@ -68,6 +70,8 @@ python3 experiments/run_demo.py \
 开发助手用 `assisted_planner.py pending/read/answer` 处理队列，详见 [使用方式](development-assisted-demo.md)。关闭本聊天不会让开发助手变成常驻模型服务；独立运行需要接模型API。`--planner api`走原有供应商配置与同一套正式工具，真实供应商兼容性仍待实测。
 
 ## 仍影响最终产品的缺口
+
+- 持续运行期间发现Hypercorn关闭部分TLS连接时出现 `SSL shutdown timed out` 清理异常；文档与接管主链路已完成，但长期连接清理仍需修复，不能将短流程无错推广成服务长期无错。
 
 - 实体Android手机、原生手机操作与当前Flutter界面的统一还未验收。
 - 真实邮箱草稿、登录接管和跨第三方服务任务尚未验证；当前交付的是邮件文本草稿。
