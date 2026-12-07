@@ -1,8 +1,8 @@
 {
   "https_protocol": "HTTP/1.1",
-  "initial_device_ready_ms": 14552,
-  "restart_to_ready_ms": 898,
-  "first_shutdown_ms": 2294,
+  "initial_device_ready_ms": 1429,
+  "restart_to_ready_ms": 2082,
+  "first_shutdown_ms": 2597,
   "shutdown_exit_code": 0,
   "authenticated_history_restored": true,
   "prior_file_download_unchanged": true,
@@ -11,15 +11,14 @@
   "run_status_after_restart": "running",
   "new_pending_plan_count": 1,
   "model_api_called": false,
+  "outage_seconds": 18,
+  "offline_status_truthful": true,
+  "restart_to_ui_ready_ms": 2412,
   "resumed_with_prior_tool_context": true,
   "prior_tools_not_reexecuted": true,
   "resumed_turn_completed": true,
   "live_ui_reconnected_without_reload": true,
   "page_errors": [],
-  "second_shutdown_ms": 2156,
-  "server_error_lines": 0,
-  "python": "3.14.7",
-  "server": "Hypercorn 0.18.0 + reviewed local shutdown-order fix",
-  "resume_scope": "backend shutdown while awaiting the next planner response after completed read/browser tools",
-  "completed_turn_not_requeued_on_later_start": true
+  "second_shutdown_ms": 2285,
+  "server_error_lines": 0
 }

@@ -41,7 +41,7 @@ add(sdk / "work_agent_sdk/browser/driver/images.py", "upstream/WorkAgentSDK/work
 add(sdk / "examples/showcase/openmuse/server/openmuse/document_tools.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/document_tools.py")
 add(sdk / "examples/showcase/openmuse/server/openmuse/browser_handoff.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/browser_handoff.py")
 app = sdk / "examples/showcase/openmuse/app"
-for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "test/assistant_status_test.dart"):
+for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "lib/state/reconnect_policy.dart", "test/assistant_status_test.dart"):
     add(app / name, "upstream/WorkAgentSDK/examples/showcase/openmuse/app/" + name)
 for parent in ("web", "build/web"):
     for path in (app / parent).rglob("*"):

@@ -1,0 +1,256 @@
+--- a/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
+@@ -407,9 +407,7 @@
+     final empty = session.isEmpty && store.outboxOf(session.id).isEmpty;
+ 
+     final topInset = padding.top + ChatHeader.height + 8;
+-    final composerBottom = keyboardOpen
+-        ? keyboard + 8
+-        : padding.bottom + 18;
++    final composerBottom = keyboardOpen ? keyboard + 8 : padding.bottom + 18;
+     final extras = _attachments.isNotEmpty ? Composer.extrasSpace : 0.0;
+     final contentBottom = composerBottom + _composerHeight + extras + 20;
+ 
+@@ -482,9 +480,13 @@
+           right: 0,
+           child: ChatHeader(
+             cloud: store.cloud,
+-            status: assistantStatus(waiting: session.waiting,
++            status: assistantStatus(
++              waiting: session.waiting,
+               running: session.running || session.queued > 0,
+-              online: store.cloud.online, error: session.lastError),
++              online: store.cloud.online,
++              error: session.lastError,
++              reconnecting: store.cloud.reconnecting,
++            ),
+             running: session.running,
+             menuIcon: wide ? Icons.view_sidebar_outlined : Icons.notes_rounded,
+             onMenu: () => _onMenu(wide),
+--- a/examples/showcase/openmuse/app/lib/state/app_events.dart
++++ b/examples/showcase/openmuse/app/lib/state/app_events.dart
+@@ -1,11 +1,11 @@
+ import 'dart:async';
+-import 'dart:math' as math;
+ 
+ import 'package:dio/dio.dart';
+ import 'package:flutter/foundation.dart';
+ 
+ import 'activity_store.dart';
+ import 'auth_store.dart';
++import 'reconnect_policy.dart';
+ import 'chat_store.dart';
+ 
+ class AppEvents {
+@@ -52,12 +52,10 @@
+ 
+   void _reconnect(CancelToken cancel) {
+     if (!_running || cancel.isCancelled) return;
++    auth.markServerDisconnected();
+     _attempt++;
+     _retry?.cancel();
+-    _retry = Timer(
+-      Duration(seconds: math.min(20, 1 << math.min(_attempt, 4))),
+-      _connect,
+-    );
++    _retry = Timer(reconnectDelay(_attempt), _connect);
+   }
+ 
+   void _handle(Map<String, dynamic> event) {
+--- a/examples/showcase/openmuse/app/lib/state/auth_store.dart
++++ b/examples/showcase/openmuse/app/lib/state/auth_store.dart
+@@ -107,6 +107,15 @@
+   static const _serverKey = 'openmuse.server';
+ 
+   final ApiClient api;
++
++  bool _serverOnline = false;
++  bool get serverOnline => _serverOnline;
++
++  void markServerDisconnected() {
++    if (!_serverOnline) return;
++    _serverOnline = false;
++    notifyListeners();
++  }
+ 
+   AuthStatus _status = AuthStatus.restoring;
+   Account? _account;
+@@ -205,6 +214,7 @@
+   }
+ 
+   void _apply(Map<String, dynamic> me) {
++    _serverOnline = true;
+     final user = me['user'];
+     if (user is Map) _account = Account.fromJson(user.cast<String, dynamic>());
+     final settings = me['settings'];
+@@ -223,6 +233,7 @@
+ 
+   Future<void> _forget() async {
+     api.token = null;
++    _serverOnline = false;
+     _account = null;
+     try {
+       await _storage.delete(key: _tokenKey);
+--- a/examples/showcase/openmuse/app/lib/state/chat_store.dart
++++ b/examples/showcase/openmuse/app/lib/state/chat_store.dart
+@@ -1,5 +1,4 @@
+ import 'dart:async';
+-import 'dart:math' as math;
+ 
+ import 'package:dio/dio.dart';
+ import 'package:flutter/widgets.dart';
+@@ -7,6 +6,7 @@
+ import '../api/api_client.dart';
+ import '../models/chat_models.dart';
+ import 'auth_store.dart';
++import 'reconnect_policy.dart';
+ import 'cloud_connections.dart';
+ 
+ class OutboxMessage {
+@@ -37,6 +37,7 @@
+ class ChatStore extends ChangeNotifier {
+   ChatStore({required this.auth}) : cloud = CloudConnections(auth) {
+     _current = _draft();
++    auth.addListener(notifyListeners);
+   }
+ 
+   final AuthStore auth;
+@@ -336,9 +337,8 @@
+   void _scheduleRetry(ChatSession session, CancelToken token) {
+     if (_disposed || token.isCancelled || session != _current) return;
+     _attempt++;
+-    final seconds = math.min(15, 1 << math.min(_attempt, 4));
+     _retry?.cancel();
+-    _retry = Timer(Duration(seconds: seconds), () {
++    _retry = Timer(reconnectDelay(_attempt), () {
+       if (session == _current && !_disposed) _openStream(session);
+     });
+   }
+@@ -471,6 +471,7 @@
+   void dispose() {
+     _disposed = true;
+     _closeStream();
++    auth.removeListener(notifyListeners);
+     cloud.dispose();
+     super.dispose();
+   }
+--- a/examples/showcase/openmuse/app/lib/state/cloud_connections.dart
++++ b/examples/showcase/openmuse/app/lib/state/cloud_connections.dart
+@@ -52,7 +52,8 @@
+   Listenable get listenable => Listenable.merge([...all, error]);
+ 
+   bool get paired => auth.device.paired;
+-  bool get online => auth.device.online;
++  bool get online => auth.serverOnline && auth.device.online;
++  bool get reconnecting => !auth.serverOnline;
+ 
+   CloudConnection of(CloudKind kind) => switch (kind) {
+     CloudKind.computer => computer,
+--- a/examples/showcase/openmuse/device/start-device.sh
++++ b/examples/showcase/openmuse/device/start-device.sh
+@@ -20,6 +20,7 @@
+   OPENMUSE_SCREEN=0         Don't expose the screen
+   OPENMUSE_BROWSER=0        Don't expose the browser
+   OPENMUSE_SCREEN_MAX_TIER  Highest screen access tier: view, click, full (default)
++  WORK_AGENT_DEVICE_RECONNECT_MAX_DELAY  Retry delay cap in seconds (default 30)
+   OPENMUSE_HEADLESS=1       Unattended (server, container); don't listen for Esc
+   OPENMUSE_SRT_NESTED=1     Use when running inside a container
+ EOF
+--- a/work_agent_sdk/device/server.py
++++ b/work_agent_sdk/device/server.py
+@@ -9,6 +9,7 @@
+ import importlib.util
+ import json
+ import logging
++import math
+ import os
+ import ssl
+ import sys
+@@ -302,6 +303,9 @@
+     async def run_forever(self, url: str) -> None:
+         check_url(url)
+         self._audit("connecting", url=_without_credentials(url))
++        max_delay = float(os.environ.get("WORK_AGENT_DEVICE_RECONNECT_MAX_DELAY", RECONNECT_DELAYS[-1]))
++        if not math.isfinite(max_delay) or max_delay <= 0:
++            raise ValueError("WORK_AGENT_DEVICE_RECONNECT_MAX_DELAY must be a positive finite number")
+         attempt = 0
+         while True:
+             socket = None
+@@ -317,7 +321,7 @@
+                 if socket is not None:
+                     await socket.close()
+ 
+-            delay = RECONNECT_DELAYS[min(attempt, len(RECONNECT_DELAYS) - 1)]
++            delay = min(max_delay, RECONNECT_DELAYS[min(attempt, len(RECONNECT_DELAYS) - 1)])
+             attempt += 1
+             await asyncio.sleep(delay)
+ 
+--- a/examples/showcase/openmuse/app/lib/models/assistant_status.dart
++++ b/examples/showcase/openmuse/app/lib/models/assistant_status.dart
+@@ -3,7 +3,9 @@
+   required bool running,
+   required bool online,
+   String? error,
++  bool reconnecting = false,
+ }) {
++  if (reconnecting) return '正在重新连接…';
+   if (error != null && error.isNotEmpty) return '任务遇到问题';
+   if (waiting) return '等待你确认';
+   if (!online) return '工作电脑未连接';
+--- a/examples/showcase/openmuse/app/test/assistant_status_test.dart
++++ b/examples/showcase/openmuse/app/test/assistant_status_test.dart
+@@ -1,11 +1,41 @@
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:openmuse/models/assistant_status.dart';
++
+ void main() {
+   test('waiting and failure do not get reported as running or success', () {
+-    expect(assistantStatus(waiting: true, running: true, online: true), '等待你确认');
+-    expect(assistantStatus(waiting: false, running: true, online: true, error: 'lost'), '任务遇到问题');
+-    expect(assistantStatus(waiting: false, running: false, online: false), '工作电脑未连接');
+-    expect(assistantStatus(waiting: false, running: true, online: true), '正在处理');
+-    expect(assistantStatus(waiting: false, running: false, online: true), '随时可以开始');
++    expect(
++      assistantStatus(waiting: true, running: true, online: true),
++      '等待你确认',
++    );
++    expect(
++      assistantStatus(
++        waiting: false,
++        running: true,
++        online: true,
++        error: 'lost',
++      ),
++      '任务遇到问题',
++    );
++    expect(
++      assistantStatus(waiting: false, running: false, online: false),
++      '工作电脑未连接',
++    );
++    expect(
++      assistantStatus(waiting: false, running: true, online: true),
++      '正在处理',
++    );
++    expect(
++      assistantStatus(waiting: false, running: false, online: true),
++      '随时可以开始',
++    );
++    expect(
++      assistantStatus(
++        waiting: true,
++        running: true,
++        online: true,
++        reconnecting: true,
++      ),
++      '正在重新连接…',
++    );
+   });
+ }
+--- /dev/null
++++ b/examples/showcase/openmuse/app/lib/state/reconnect_policy.dart
+@@ -0,0 +1,5 @@
++import 'dart:math' as math;
++
++// Single-user demo: keep both event channels responsive after a long outage.
++Duration reconnectDelay(int attempt) =>
++    Duration(seconds: math.min(3, 1 << math.min(attempt, 4)));

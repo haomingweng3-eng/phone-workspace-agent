@@ -65,7 +65,6 @@ def next_plan():
     return pending[0]['id'],queue.read(pending[0]['id'])['request']
 
 
-assert not queue.pending()
 first_started=time.perf_counter()
 server=start()
 print('first_server_started',flush=True)
@@ -91,6 +90,14 @@ print('test_device_pid',p.pid)
 '''
         subprocess.run(['limactl','shell','--workdir=/tmp','orca-workspace','python3','-c',guest_code],check=True)
     wait_until(lambda:api.get('/api/device').json().get('info',{}).get('online'),timeout=45)
+    for prior in api.get('/api/chats').json()['chats']:
+        if prior.get('title')=='重启恢复·真实设备验证':
+            api.post('/api/chats/'+prior['id']+'/stop').raise_for_status()
+    for item in queue.pending():
+        messages=queue.read(item['id'])['request']['messages']
+        if any(m.get('role')=='user' and any(c.get('text','').startswith('重启实验：') for c in m.get('content',[])) for m in messages):
+            queue.finish(item['id'],'cancelled')
+    assert not queue.pending()
     with httpx.Client(http2=True,verify=False,trust_env=False) as tls:
         protocol=tls.get('https://127.0.0.1:18443/api/health').http_version
     assert protocol=='HTTP/1.1',protocol
@@ -132,6 +139,12 @@ print('test_device_pid',p.pid)
     first_ms=stop(server)
     print('first_shutdown_ms',first_ms,flush=True)
     assert queue.read(old_plan)['state']=='cancelled'
+    outage_seconds=18
+    page.wait_for_timeout(3500)
+    page.get_by_text('正在重新连接…',exact=False).wait_for(timeout=10000)
+    page.screenshot(path='/tmp/orca-offline-after-fix.png')
+    time.sleep(outage_seconds)
+    assert page.get_by_text('正在重新连接…',exact=False).is_visible()
     restart_started=time.perf_counter()
     server=start()
     wait_until(lambda:api.get('/api/device').json().get('info',{}).get('online'),timeout=45)
@@ -157,6 +170,8 @@ print('test_device_pid',p.pid)
         return row and row[0]=='completed'
     wait_until(completed)
     page.get_by_role('button',name='Stop',exact=True).wait_for(state='hidden',timeout=20000)
+    page.get_by_text('随时可以开始',exact=False).wait_for(timeout=15000)
+    result.update({'outage_seconds':outage_seconds,'offline_status_truthful':True,'restart_to_ui_ready_ms':round((time.perf_counter()-restart_started)*1000)})
     page.screenshot(path='/tmp/orca-restart-after.png')
     assert not page_errors,page_errors
     result.update({'resumed_with_prior_tool_context':True,'prior_tools_not_reexecuted':True,

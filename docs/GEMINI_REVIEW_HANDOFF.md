@@ -39,7 +39,7 @@ Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmus
 | 原生文档工具、工作区开关、命令模式 | 上游 `openmuse/document_tools.py`、`agent.py`、`resources.py`、`probe_native_documents.py` |
 | 连续上下文、刷新、文件下载 | `probe_assisted_ui.py`、`probe_followup_ui.py`、`assets/followup-result.json` |
 | 真实桌面输入与保存 | `probe_mobile_control.py`、`assets/mobile-control-result.json` |
-| 源码可复现性 | 6份补丁、`assets/source-reproduction-result.json`：干净上游应用后20个改动文件及6个新源码文件逐字节匹配 |
+| 源码可复现性 | 7份补丁、`assets/source-reproduction-result.json`：干净上游应用后25个改动文件及7个新源码文件逐字节匹配 |
 | 产品与商业实现研究 | [Muse/Grok Bot研究](product-architecture-research.md)、[开发协作说明](development-assisted-demo.md) |
 
 ## 启动与复现
@@ -66,6 +66,6 @@ python3 experiments/run_demo.py \
 - 实体Android手机、原生手机操作与当前Flutter界面的统一还未验收。
 - 真实邮箱草稿、登录接管和跨第三方服务任务尚未验证；当前交付的是邮件文本草稿。
 - 独立API的规划质量与端到端延迟未知。当前已验证模型等待阶段的重启续接；外部操作执行中的恢复仍需单独验证。
-- 设备长期离线时，当前退避可能使首次重连等待十几秒；还需改善连接体验。
+- 本机持续离线后的恢复已测约2.4秒；实体手机网络切换与后台休眠的恢复尚未验证。
 
 请Gemini重点审查：工具与权限边界是否成立；哪些现有组件能直接保留到独立API版本；如何把下一次真实手机展示压缩成一条最有说服力的复杂任务。请给具体文件与可验证的修改建议。

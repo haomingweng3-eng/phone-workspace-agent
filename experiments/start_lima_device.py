@@ -11,6 +11,7 @@ args = parser.parse_args()
 config_path = Path.home() / ".openmuse" / "device.json"
 config = json.loads(config_path.read_text())
 os.environ["DISPLAY"] = ":1"
+os.environ.setdefault("WORK_AGENT_DEVICE_RECONNECT_MAX_DELAY", "3")
 os.environ["NO_PROXY"] = "localhost,127.0.0.1,host.lima.internal"
 os.environ["no_proxy"] = os.environ["NO_PROXY"]
 os.environ["WORK_AGENT_DEVICE_TOKEN"] = config["token"]
