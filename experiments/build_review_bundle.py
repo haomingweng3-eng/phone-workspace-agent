@@ -27,12 +27,12 @@ def add(path, target):
     entries[str(target)] = path
 
 
-for name in subprocess.check_output(["git", "ls-files"], cwd=repo, text=True).splitlines():
+for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=repo, text=True).rstrip("\0").split("\0"):
     add(repo / name, "project/" + name)
 
 upstream_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=sdk, text=True).strip()
 assert upstream_revision == "b6185c674266d7d755330583a1297efa284feeb6", upstream_revision
-for name in subprocess.check_output(["git", "ls-files"], cwd=sdk, text=True).splitlines():
+for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=sdk, text=True).rstrip("\0").split("\0"):
     allowed = name.startswith("work_agent_sdk/") or name.startswith("examples/showcase/openmuse/")
     allowed = allowed or name in ("pyproject.toml", "README.md", "LICENSE")
     if allowed and not Path(name).name.startswith(".env"):
