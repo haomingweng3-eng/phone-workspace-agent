@@ -73,6 +73,7 @@ Android 对话、分享与文件入口
 
 ## 技术依据与验证
 
+- [成熟产品完整体验与项目差距（Muse / Grok Bot）](docs/mature-product-experience-audit.md)
 - [现成组件核查：MCP、邮件、记忆与下一条演示主线](docs/component-reuse-audit.md)
 - [Shell审批到ZIP交付实测](docs/shell-approval.md)
 - [云虚拟机一键部署指南（Ubuntu + Caddy HTTPS + SRT 沙盒）](docs/cloud-vm-deployment.md)

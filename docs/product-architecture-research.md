@@ -2,6 +2,8 @@
 
 本轮核对官方技术文章和公开仓库，记录截至 2026-12-07 的结论。官方披露、项目代码和我们的设计建议具有不同证据强度。已复现 OpenMuse 基础 API、Flutter 网页客户端、浏览器接口与真实 ARM Linux 远程桌面；尚未完成商业产品性能对照、项目内模型 API 任务或完整手机演示。实测入口见 [源码选型](single-user-code-selection.md) 与 [虚拟机控制](vm-control-runtime.md)。
 
+2026-12-08补充：完整产品功能、用户流程与项目差距见 [成熟产品体验核查](mature-product-experience-audit.md)。本页的基础设施研究不足以定义最终产品，实施优先级以完整体验验收为依据。
+
 ## 官方公开的实现机制
 
 Muse 的技术文章披露了用户专属 Linux VM、运行容器与宿主服务的隔离，凭据服务 authd、连接器权限分离和 PostgreSQL 持久状态。浏览器通过独立 CDP broker 接入，用户接管时暂停 Agent。来源为 [Muse 安全架构文章](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)。这些组件支持将执行、授权、凭据和状态划分为独立边界。具体部署参数、调度和数据库表结构仍需我们自行设计。
