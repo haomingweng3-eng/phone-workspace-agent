@@ -73,6 +73,7 @@ Android 对话、分享与文件入口
 
 - [前端方向：简洁对话、手机布局与几何角色](docs/frontend-design-direction.md)
 - [虚拟机控制链路、实测结果与模型 API 边界](docs/vm-control-runtime.md)
+- [聊天附件到 Linux 工作区再交付文件的真实联调](docs/chat-file-delivery-probe.md)
 - [单用户 Demo 的源码选型与复现入口](docs/single-user-code-selection.md)
 - [本机与虚拟机部署决策及真实测试](docs/workspace-deployment-decision.md)
 - [OpenMuse 客户端与工作区的本机复现步骤](docs/openmuse-local-reproduction.md)
