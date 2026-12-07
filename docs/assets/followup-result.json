@@ -1,0 +1,14 @@
+{
+  "followup_context_preserved": true,
+  "reload_during_planning_kept_same_request": true,
+  "original_file_unchanged": true,
+  "download_matches_vm": true,
+  "short_body_characters": 72,
+  "short_file_bytes": 331,
+  "short_file_sha256": "8846aa5a18113be6f48814616daf5a946c3709e33bdd28313afe7ca5fc1fd841",
+  "planning": "live development assistant; no model API",
+  "cancellation": {
+    "page_errors": [],
+    "cancelled_request_rejected": true
+  }
+}

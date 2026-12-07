@@ -38,6 +38,7 @@ for name in subprocess.check_output(["git", "ls-files"], cwd=sdk, text=True).spl
     if allowed and not Path(name).name.startswith(".env"):
         add(sdk / name, "upstream/WorkAgentSDK/" + name)
 add(sdk / "work_agent_sdk/browser/driver/images.py", "upstream/WorkAgentSDK/work_agent_sdk/browser/driver/images.py")
+add(sdk / "examples/showcase/openmuse/server/openmuse/document_tools.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/document_tools.py")
 app = sdk / "examples/showcase/openmuse/app"
 for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "test/assistant_status_test.dart"):
     add(app / name, "upstream/WorkAgentSDK/examples/showcase/openmuse/app/" + name)
@@ -56,20 +57,21 @@ manifest = {
     "excluded": "credentials, account databases, browser profiles, VM disk, virtualenv, node_modules",
     "files": {target: hashlib.sha256(path.read_bytes()).hexdigest() for target, path in entries.items()},
 }
-readme = """语指事成 · 第一阶段审查包
+readme = """语指事成 · 第二阶段审查包
 
 先读 project/docs/GEMINI_REVIEW_HANDOFF.md。
-这是执行与文件交付基础版，固定工具计划，尚未接真实模型 API。
+当前版本：对话、实时开发协作规划、原生文档工具、续改、取消、文件下载和桌面接管。
+规划由当前开发助手逐轮提供；没有接独立模型 API。没有租云服务器。
 上游 OpenMuse/WorkAgentSDK 为 Apache-2.0；许可证在 upstream/WorkAgentSDK/LICENSE。
-upstream 目录是固定上游版本加已记录补丁的当前源码快照，不是 Muse/Grok Bot 内部源码。
+upstream 是固定上游加项目补丁，不是 Muse/Grok Bot 内部源码。
 
-可运行的网页在 upstream/WorkAgentSDK/examples/showcase/openmuse/app/build/web。
-在该目录执行 python3 -m http.server 18871 --bind 127.0.0.1，可查看登录页。
-完整功能还需 Python 后端与已配对执行设备，参阅交接文档。
-包内不含测试账号、token、模型密钥或 VM 磁盘；不是跨电脑开箱即用安装包。
-本机测试登录凭据另存在 /tmp/orca-ui-probe-login.json，不要上传给外部审查员。
-MANIFEST.json 包含各文件 SHA-256，可用于核对快照。
+网页预构建在 upstream/WorkAgentSDK/examples/showcase/openmuse/app/build/web。
+正式联调由同一服务提供 Web/API/SSE/WSS，启动入口 project/experiments/run_demo.py。
+单独静态服务只能查看登录页；业务还需后端与已配对执行节点。
+包内不含账号、token、模型密钥、私钥、VM 磁盘或 venv。
+MANIFEST.json 记录源码版本与每个文件 SHA-256。
 """
+
 with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
     for target, path in entries.items():
         archive.write(path, target)

@@ -1,0 +1,12 @@
+{
+  "upstream": "b6185c674266d7d755330583a1297efa284feeb6",
+  "patches_applied": [
+    "openmuse-browser-private-hosts.patch",
+    "workagent-browser-image-format.patch",
+    "openmuse-chat-first-ui.patch",
+    "openmuse-same-origin-web.patch",
+    "openmuse-document-tools.patch"
+  ],
+  "tracked_changed_files_matching": 18,
+  "new_source_files_matching": 5
+}

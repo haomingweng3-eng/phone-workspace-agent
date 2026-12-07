@@ -1,0 +1,2 @@
+# Install after WorkAgentSDK and examples/showcase/openmuse/server/requirements.txt.
+hypercorn==0.18.0

@@ -1,0 +1,8 @@
+{
+  "formal_native_tools_registered": true,
+  "real_device_write_read_match": true,
+  "files_only_hides_commands": true,
+  "workspace_off_hides_document_tools": true,
+  "workspace_setting_restored": true,
+  "model_api_called": false
+}

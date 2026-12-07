@@ -19,7 +19,7 @@
 ## 代码与操作
 
 - `experiments/assisted_planner.py`：SDK Model 适配器、私有请求队列和本地 CLI。请求600秒未回复会失败，任务取消后不再接受对应回答。
-- `experiments/assisted_demo_server.py`：接入原有 Agent/Runner/事件协议，增加受工作区范围限制的文档读写工具。设备仍未允许任意命令；文件使用原有直接文件通道。
+- `experiments/assisted_demo_server.py`：接入原有 Agent/Runner/事件协议，选择开发协作规划器与文件模式。设备仍未允许任意命令；文件使用原有直接文件通道。
 - `experiments/probe_assisted_ui.py`：上传两份模拟材料、手机宽度提交、等待两份成果、实际下载。此脚本需要开发助手实时回复队列，不是固定答案自动跑分。
 - `experiments/fixtures/`：模拟材料，不能当作真实课程安排。
 
@@ -45,4 +45,7 @@ python experiments/assisted_planner.py answer REQUEST_ID --response-file /privat
 
 ## 接入独立 API 时保留什么
 
-替换 `AssistedPlanner` 即可复用聊天、工具、文件、实时事件与接管界面。真正需要比较的是模型的工具调用、视觉理解、长任务执行和延迟，而不是重新搭一套远程桌面。当前文档工具在演示适配器中，正式接 API 时应迁入正式 Agent 工具集合。
+替换 `AssistedPlanner` 即可复用聊天、工具、文件、实时事件与接管界面。真正需要比较的是模型的工具调用、视觉理解、长任务执行和延迟，而不是重新搭一套远程桌面。文档工具现已迁入正式 Agent 的 files 工具集合，由 workspace Gate 控制；开发协作与 API 使用同一份实现。文件模式 `OPENMUSE_FILES_ONLY=true` 移除命令工具，开启原生读写和交付；正常沙箱模式的默认值保持不变。
+
+
+后续验证：同一对话续改为72字邮件正文，另存331字节文件，原805字节稿哈希未变；规划期间刷新保留原请求。页面取消另一条任务后，队列状态为cancelled，拒绝迟到回答。证据见 `assets/followup-result.json`。重复开发模式提示已清理，界面保留首次模式说明。

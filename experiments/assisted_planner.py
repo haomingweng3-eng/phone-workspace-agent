@@ -78,7 +78,8 @@ class AssistedPlanner(Model):
         request_id = self.queue.submit(request.model_dump(mode='json', exclude={'model'}))
         completed = False
         try:
-            yield TextDelta(text='开发协作模式：任务已交给演示助手处理。\n\n')
+            if not any(m.role == 'assistant' and '开发协作模式：' in m.text for m in request.messages):
+                yield TextDelta(text='开发协作模式：由演示助手协助规划。\n\n')
             deadline = time.monotonic() + self.timeout
             while time.monotonic() < deadline:
                 row = self.queue.read(request_id)

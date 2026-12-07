@@ -1,0 +1,89 @@
+--- a/examples/showcase/openmuse/server/openmuse/agent.py
++++ b/examples/showcase/openmuse/server/openmuse/agent.py
+@@ -26,6 +26,7 @@
+ 
+ from openmuse.config import Settings
+ from openmuse.db import User
++from openmuse.document_tools import read_document, save_document
+ from openmuse.files import guess_mime, save_upload
+ from openmuse.nodes import online as node_online
+ from openmuse.state import app_state
+@@ -235,7 +236,7 @@
+ def build_agent(settings: Settings, model: Any) -> Agent:
+     files = Toolset(
+         "files",
+-        tools=[ViewImage(), share_file],
++        tools=[ViewImage(), share_file, read_document, save_document],
+         description="View images, share files",
+         requires=["workspace"],
+     )
+@@ -246,7 +247,7 @@
+         thinking=settings.thinking,
+         tools=[
+             ask_user,
+-            Gate(Shell(timeout=30), "workspace"),
++            *([Gate(Shell(timeout=30), "workspace")] if not settings.files_only else []),
+             Gate(files, "workspace"),
+             Gate(BrowserUse(), "browser"),
+             Gate(ComputerUse(), "computer"),
+--- a/examples/showcase/openmuse/server/openmuse/config.py
++++ b/examples/showcase/openmuse/server/openmuse/config.py
+@@ -57,6 +57,7 @@
+     computer_deny: list[str]
+ 
+     browser_private_hosts: list[str] = field(default_factory=list)
++    files_only: bool = False
+     max_upload_bytes: int = 20 * 1024 * 1024
+ 
+     @property
+@@ -107,6 +108,7 @@
+         sandbox_deny_home=_bool("OPENMUSE_SANDBOX_DENY_HOME", True),
+         browser_deny=_list("OPENMUSE_BROWSER_DENY", ""),
+         browser_private_hosts=_list("OPENMUSE_BROWSER_PRIVATE_HOSTS", ""),
++        files_only=_bool("OPENMUSE_FILES_ONLY", False),
+         browser_headless=_bool("OPENMUSE_BROWSER_HEADLESS", True),
+         computer_deny=_list("OPENMUSE_COMPUTER_DENY", ""),
+     )
+--- a/examples/showcase/openmuse/server/openmuse/resources.py
++++ b/examples/showcase/openmuse/server/openmuse/resources.py
+@@ -1,6 +1,6 @@
+ from __future__ import annotations
+ 
+-from work_agent_sdk import SRT, Browser, BrowserPolicy, Computer, ComputerPolicy, Workspace
++from work_agent_sdk import NoSandbox, SRT, Browser, BrowserPolicy, Computer, ComputerPolicy, Workspace
+ from work_agent_sdk.host.files.paths import DEFAULT_DENY_READ
+ 
+ from openmuse.config import Settings
+@@ -39,7 +39,7 @@
+     return Workspace(
+         _workspace_path(user, settings),
+         node=_node(user, settings),
+-        sandbox=SRT(
++        sandbox=NoSandbox() if settings.files_only else SRT(
+             network=list(settings.sandbox_network),
+             deny_read=deny_read,
+             protect=[".agents/", ".claude/", ".openmuse/"],
+diff --git a/examples/showcase/openmuse/server/openmuse/document_tools.py b/examples/showcase/openmuse/server/openmuse/document_tools.py
+new file mode 100644
+index 0000000..6112874
+--- /dev/null
++++ b/examples/showcase/openmuse/server/openmuse/document_tools.py
+@@ -0,0 +1,18 @@
++"""Native workspace document tools, shared by every planner provider."""
++from typing import Annotated
++from pydantic import Field
++from work_agent_sdk import tool
++
++
++@tool(description="Read a UTF-8 text document from the workspace.", requires=["workspace"])
++async def read_document(ctx, path: Annotated[str, Field(description="Relative workspace path")]) -> str:
++    return (await ctx.workspace.files.read_file(path, 1024 * 1024)).decode("utf-8")
++
++
++@tool(description="Save a UTF-8 text or Markdown document in the workspace. Use share_file afterwards to deliver it.", requires=["workspace"])
++async def save_document(ctx, path: Annotated[str, Field(description="Relative workspace path")], content: str) -> str:
++    await ctx.workspace.files.write(path, content.encode("utf-8"))
++    saved = await ctx.workspace.files.read_file(path, 1024 * 1024)
++    if saved.decode("utf-8") != content:
++        raise RuntimeError("Saved document did not match the intended content")
++    return f"Saved and read back {len(saved)} bytes: {path}"

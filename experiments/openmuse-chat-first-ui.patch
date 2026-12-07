@@ -1,3 +1,91 @@
+diff --git a/examples/showcase/openmuse/app/lib/pages/activity/activity_page.dart b/examples/showcase/openmuse/app/lib/pages/activity/activity_page.dart
+index 2c81b59..383b137 100644
+--- a/examples/showcase/openmuse/app/lib/pages/activity/activity_page.dart
++++ b/examples/showcase/openmuse/app/lib/pages/activity/activity_page.dart
+@@ -22,11 +22,11 @@ enum _Filter { all, attention, running, routines, done }
+ 
+ extension on _Filter {
+   String get label => switch (this) {
+-    _Filter.all => 'All',
+-    _Filter.attention => 'Needs you',
+-    _Filter.running => 'In progress',
+-    _Filter.routines => 'Routines',
+-    _Filter.done => 'Done',
++    _Filter.all => '全部',
++    _Filter.attention => '待处理',
++    _Filter.running => '进行中',
++    _Filter.routines => '定时',
++    _Filter.done => '已完成',
+   };
+ }
+ 
+@@ -171,7 +171,7 @@ class _ActivityPageState extends State<ActivityPage> {
+     }
+ 
+     if (show(_Filter.attention)) {
+-      section('Needs you', [
++      section('待处理', [
+         for (final item in activity.needsYou)
+           _ActivityRow(
+             title: item.request.summary,
+@@ -186,7 +186,7 @@ class _ActivityPageState extends State<ActivityPage> {
+       ], accent: AppColors.danger);
+     }
+     if (show(_Filter.running)) {
+-      section('In progress', [
++      section('进行中', [
+         for (final item in activity.running)
+           _ActivityRow(
+             title: item.chatTitle,
+@@ -196,9 +196,7 @@ class _ActivityPageState extends State<ActivityPage> {
+               crossAxisAlignment: CrossAxisAlignment.start,
+               children: [
+                 _StatusText(
+-                  item.source == 'schedule'
+-                      ? 'Routine in progress'
+-                      : 'In progress',
++                  item.source == 'schedule' ? 'Routine in progress' : '进行中',
+                 ),
+                 const SizedBox(height: 6),
+                 const _ThinProgress(),
+@@ -209,7 +207,7 @@ class _ActivityPageState extends State<ActivityPage> {
+       ]);
+     }
+     if (show(_Filter.routines)) {
+-      section('Routines', [
++      section('定时', [
+         for (final routine in routines)
+           _ActivityRow(
+             title: routine.prompt,
+@@ -257,7 +255,7 @@ class _ActivityPageState extends State<ActivityPage> {
+         ),
+         children: [
+           PageHeader(
+-            title: 'Activity',
++            title: '任务记录',
+             trailing: GlassCircleButton(
+               icon: Icons.add_rounded,
+               semanticLabel: 'New routine',
+@@ -298,7 +296,8 @@ class _ActivityPageState extends State<ActivityPage> {
+   String get _emptyText => switch (_filter) {
+     _Filter.attention => 'Nothing needs you right now.',
+     _Filter.running => '${AppInfo.name} is not working on anything.',
+-    _Filter.routines => 'No routines yet.\nTap + or ask in a chat, e.g. “every morning at 8, brief me on the news”.',
++    _Filter.routines =>
++      'No routines yet.\nTap + or ask in a chat, e.g. “every morning at 8, brief me on the news”.',
+     _ => 'Nothing here yet.',
+   };
+ 
+@@ -775,7 +774,8 @@ class _NewRoutineSheetState extends State<_NewRoutineSheet> {
+               color: AppColors.ink,
+             ),
+             decoration: const InputDecoration(
+-              hintText: 'e.g. Check the price of the AirPods Pro on example.com and tell me if it drops below 199',
++              hintText:
++                  'e.g. Check the price of the AirPods Pro on example.com and tell me if it drops below 199',
+               hintMaxLines: 3,
+               hintStyle: TextStyle(color: AppColors.inkTertiary),
+               border: InputBorder.none,
 diff --git a/examples/showcase/openmuse/app/lib/pages/home/home_page.dart b/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
 index 88cf628..36c2047 100644
 --- a/examples/showcase/openmuse/app/lib/pages/home/home_page.dart
@@ -31,7 +119,7 @@ index 88cf628..36c2047 100644
              onMenu: () => _onMenu(wide),
              onConnections: () {
 diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
-index 2bc1636..ac72144 100644
+index 2bc1636..7240186 100644
 --- a/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
 +++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/chat_header.dart
 @@ -1,6 +1,8 @@
@@ -61,70 +149,296 @@ index 2bc1636..ac72144 100644
    final VoidCallback onMenu;
  
    final IconData menuIcon;
-@@ -44,7 +50,40 @@ class ChatHeader extends StatelessWidget {
-                 size: _capsuleHeight,
-                 onTap: onMenu,
-               ),
+@@ -30,47 +36,105 @@ class ChatHeader extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return SafeArea(
+-      bottom: false,
+-      child: Padding(
+-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+-        child: SizedBox(
+-          height: _capsuleHeight,
+-          child: Row(
+-            children: [
+-              GlassCircleButton(
+-                icon: menuIcon,
+-                semanticLabel: 'Chats',
+-                size: _capsuleHeight,
+-                onTap: onMenu,
+-              ),
 -              const Spacer(),
-+              const SizedBox(width: 12),
-+              Expanded(
-+                child: Row(
-+                  children: [
-+                    AssistantAvatar(size: 36, active: running),
-+                    const SizedBox(width: 8),
-+                    Expanded(
-+                      child: Column(
-+                        mainAxisAlignment: MainAxisAlignment.center,
-+                        crossAxisAlignment: CrossAxisAlignment.start,
-+                        children: [
-+                          const Text(
-+                            '语指事成',
-+                            maxLines: 1,
-+                            style: TextStyle(
-+                              fontSize: 15,
-+                              fontWeight: FontWeight.w600,
+-              GlassSurface(
+-                settings: GlassPresets.control,
+-                radius: _capsuleHeight / 2,
+-                height: _capsuleHeight,
+-                padding: const EdgeInsets.symmetric(horizontal: 4),
+-                child: Row(
+-                  mainAxisSize: MainAxisSize.min,
+-                  children: [
+-                    ListenableBuilder(
+-                      listenable: cloud.listenable,
+-                      builder: (context, _) => _CapsuleButton(
+-                        icon: Icons.desktop_windows_outlined,
+-                        semanticLabel: 'Cloud connections',
+-                        onTap: onConnections,
+-                        badge: _StatusDot(state: cloud.overall),
++    return ColoredBox(
++      color: AppColors.canvas,
++      child: SafeArea(
++        bottom: false,
++        child: Padding(
++          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
++          child: SizedBox(
++            height: _capsuleHeight,
++            child: Row(
++              children: [
++                GlassCircleButton(
++                  icon: menuIcon,
++                  semanticLabel: 'Chats',
++                  size: _capsuleHeight,
++                  onTap: onMenu,
++                ),
++                const SizedBox(width: 12),
++                Expanded(
++                  child: Row(
++                    children: [
++                      AssistantAvatar(size: 36, active: running),
++                      const SizedBox(width: 8),
++                      Expanded(
++                        child: Column(
++                          mainAxisAlignment: MainAxisAlignment.center,
++                          crossAxisAlignment: CrossAxisAlignment.start,
++                          children: [
++                            const Text(
++                              '语指事成',
++                              maxLines: 1,
++                              style: TextStyle(
++                                fontSize: 15,
++                                fontWeight: FontWeight.w600,
++                              ),
 +                            ),
++                            Text(
++                              status,
++                              maxLines: 1,
++                              overflow: TextOverflow.ellipsis,
++                              style: const TextStyle(
++                                fontSize: 11,
++                                color: AppColors.inkSecondary,
++                              ),
++                            ),
++                          ],
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
++                GlassSurface(
++                  settings: GlassPresets.control,
++                  radius: _capsuleHeight / 2,
++                  height: _capsuleHeight,
++                  padding: const EdgeInsets.symmetric(horizontal: 4),
++                  child: Row(
++                    mainAxisSize: MainAxisSize.min,
++                    children: [
++                      ListenableBuilder(
++                        listenable: cloud.listenable,
++                        builder: (context, _) => _CapsuleButton(
++                          icon: Icons.desktop_windows_outlined,
++                          semanticLabel: 'Cloud connections',
++                          onTap: onConnections,
++                          badge: _StatusDot(state: cloud.overall),
++                        ),
++                      ),
++                      PopupMenuButton<int>(
++                        tooltip: '更多',
++                        color: AppColors.canvas,
++                        surfaceTintColor: Colors.transparent,
++                        shape: RoundedRectangleBorder(
++                          borderRadius: BorderRadius.circular(18),
++                        ),
++                        elevation: 5,
++                        icon: const Icon(Icons.more_horiz_rounded),
++                        onSelected: (value) =>
++                            ShellScope.read(context).go(value),
++                        itemBuilder: (_) => const [
++                          PopupMenuItem(
++                            value: ShellNavigation.activity,
++                            child: Text('任务记录'),
 +                          ),
-+                          Text(
-+                            status,
-+                            maxLines: 1,
-+                            overflow: TextOverflow.ellipsis,
-+                            style: const TextStyle(
-+                              fontSize: 11,
-+                              color: AppColors.inkSecondary,
-+                            ),
++                          PopupMenuItem(
++                            value: ShellNavigation.profile,
++                            child: Text('设置'),
 +                          ),
 +                        ],
 +                      ),
++                      _CapsuleButton(
++                        icon: Icons.edit_outlined,
++                        semanticLabel: 'New chat',
++                        onTap: onNewChat,
+                       ),
+-                    ),
+-                    _CapsuleButton(
+-                      icon: Icons.edit_outlined,
+-                      semanticLabel: 'New chat',
+-                      onTap: onNewChat,
+-                    ),
+-                  ],
++                    ],
++                  ),
+                 ),
+-              ),
+-            ],
++              ],
++            ),
+           ),
+         ),
+       ),
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/composer.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/composer.dart
+index 58cd423..13dfcf6 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/widgets/composer.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/composer.dart
+@@ -139,7 +139,7 @@ class Composer extends StatelessWidget {
+                       color: AppColors.ink,
+                     ),
+                     decoration: const InputDecoration(
+-                      hintText: 'Message…',
++                      hintText: '发消息或交代一件事…',
+                       hintStyle: TextStyle(color: AppColors.inkTertiary),
+                       border: InputBorder.none,
+                       enabledBorder: InputBorder.none,
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/connections_sheet.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/connections_sheet.dart
+index 5e0dd1d..0efdcb6 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/widgets/connections_sheet.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/connections_sheet.dart
+@@ -33,18 +33,18 @@ Future<void> showConnectionsSheet(
+     switch (kind) {
+       CloudKind.computer => (
+         icon: Icons.desktop_windows_outlined,
+-        title: 'Computer',
+-        subtitle: 'Apps on your screen, one at a time with your OK',
++        title: '电脑桌面',
++        subtitle: '查看画面并操作应用',
+       ),
+       CloudKind.browser => (
+         icon: Icons.public_rounded,
+-        title: 'Browser',
+-        subtitle: 'Public websites; you sign in yourself',
++        title: '浏览器',
++        subtitle: '浏览网页，登录时可以接管',
+       ),
+       CloudKind.workspace => (
+         icon: Icons.folder_outlined,
+-        title: 'Workspace',
+-        subtitle: 'One folder, sandboxed commands',
++        title: '文件工作区',
++        subtitle: '处理工作区中的文件',
+       ),
+     };
+ 
+@@ -82,7 +82,7 @@ class _ConnectionsSheet extends StatelessWidget {
+                 ),
+               ),
+               const Text(
+-                'Connections',
++                '工作电脑',
+                 style: TextStyle(
+                   fontSize: 20,
+                   fontWeight: FontWeight.w700,
+@@ -92,10 +92,10 @@ class _ConnectionsSheet extends StatelessWidget {
+               const SizedBox(height: 4),
+               Text(
+                 !cloud.paired
+-                    ? 'Connect your computer so the assistant can work on it.'
++                    ? '连接电脑，让助手替你处理任务。'
+                     : cloud.online
+-                    ? 'What the assistant may use on your computer.'
+-                    : 'Your computer is offline. Start OpenMuse on it to continue.',
++                    ? '已连接，可选择接管桌面或浏览器。'
++                    : '工作电脑已离线，请启动执行程序。',
+                 style: const TextStyle(
+                   fontSize: 14,
+                   height: 1.35,
+@@ -164,12 +164,9 @@ class _ConnectionRow extends StatelessWidget {
+ 
+     final (statusText, statusColor) = switch (state) {
+       CloudState.connected => ('On · ${info.subtitle}', AppColors.success),
+-      CloudState.connecting => ('Saving…', AppColors.warning),
+-      CloudState.offline => ('On · computer offline', AppColors.warning),
+-      CloudState.disconnected => (
+-        'Off · the assistant cannot use it',
+-        AppColors.inkTertiary,
+-      ),
++      CloudState.connecting => ('正在保存…', AppColors.warning),
++      CloudState.offline => ('已开启 · 电脑离线', AppColors.warning),
++      CloudState.disconnected => ('未开启', AppColors.inkTertiary),
+     };
+ 
+     return Padding(
+diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/session_panel.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/session_panel.dart
+index 140af42..e7d94f7 100644
+--- a/examples/showcase/openmuse/app/lib/pages/home/widgets/session_panel.dart
++++ b/examples/showcase/openmuse/app/lib/pages/home/widgets/session_panel.dart
+@@ -1,6 +1,7 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../../../glass/glass_presets.dart';
++import '../../../glass/assistant_avatar.dart';
+ import '../../../glass/glass_sheet.dart';
+ import '../../../glass/glass_surface.dart';
+ import '../../../glass/glass_toast.dart';
+@@ -442,15 +443,43 @@ class _SessionRow extends StatelessWidget {
+         ),
+         child: Row(
+           children: [
++            AssistantAvatar(
++              size: compact ? 36 : 44,
++              seed: session.id.codeUnits.fold<int>(
++                0,
++                (sum, value) => sum + value,
++              ),
++            ),
++            const SizedBox(width: 12),
+             Expanded(
+-              child: Text(
+-                session.title,
+-                maxLines: 1,
+-                overflow: TextOverflow.ellipsis,
+-                style: TextStyle(
+-                  fontSize: compact ? 15.5 : 17,
+-                  color: AppColors.ink,
+-                ),
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    session.title,
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: TextStyle(
++                      fontSize: compact ? 14.5 : 16,
++                      fontWeight: FontWeight.w600,
++                      color: AppColors.ink,
++                    ),
++                  ),
++                  if (session.preview.isNotEmpty) ...[
++                    const SizedBox(height: 4),
++                    Text(
++                      session.preview
++                          .replaceAll('开发协作模式：任务已交给演示助手处理。', '')
++                          .trim(),
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: const TextStyle(
++                        fontSize: 12.5,
++                        color: AppColors.inkSecondary,
++                      ),
 +                    ),
 +                  ],
-+                ),
-+              ),
-               GlassSurface(
-                 settings: GlassPresets.control,
-                 radius: _capsuleHeight / 2,
-@@ -62,6 +101,21 @@ class ChatHeader extends StatelessWidget {
-                         badge: _StatusDot(state: cloud.overall),
-                       ),
-                     ),
-+                    PopupMenuButton<int>(
-+                      tooltip: '更多',
-+                      icon: const Icon(Icons.more_horiz_rounded),
-+                      onSelected: (value) => ShellScope.read(context).go(value),
-+                      itemBuilder: (_) => const [
-+                        PopupMenuItem(
-+                          value: ShellNavigation.activity,
-+                          child: Text('任务记录'),
-+                        ),
-+                        PopupMenuItem(
-+                          value: ShellNavigation.profile,
-+                          child: Text('设置'),
-+                        ),
-+                      ],
-+                    ),
-                     _CapsuleButton(
-                       icon: Icons.edit_outlined,
-                       semanticLabel: 'New chat',
++                ],
+               ),
+             ),
+             const SizedBox(width: 12),
 diff --git a/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart b/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart
 index 9dbd0b1..fa9e5bf 100644
 --- a/examples/showcase/openmuse/app/lib/pages/home/widgets/welcome_view.dart
@@ -215,8 +529,97 @@ index 9dbd0b1..fa9e5bf 100644
 -    );
 -  }
 -}
+diff --git a/examples/showcase/openmuse/app/lib/pages/profile/profile_page.dart b/examples/showcase/openmuse/app/lib/pages/profile/profile_page.dart
+index 408fd78..cfffec9 100644
+--- a/examples/showcase/openmuse/app/lib/pages/profile/profile_page.dart
++++ b/examples/showcase/openmuse/app/lib/pages/profile/profile_page.dart
+@@ -48,7 +48,8 @@ class ProfilePage extends StatelessWidget {
+     final ok = await _confirm(
+       context,
+       title: 'Clear cookies?',
+-      message: 'New chats will start with a browser that is signed out of every website.',
++      message:
++          'New chats will start with a browser that is signed out of every website.',
+       action: 'Clear',
+     );
+     if (!ok || !context.mounted) return;
+@@ -73,7 +74,7 @@ class ProfilePage extends StatelessWidget {
+       context,
+       title: 'Log out?',
+       message: 'You can sign back in at any time.',
+-      action: 'Log out',
++      action: '退出登录',
+     );
+     if (ok && context.mounted) {
+       await AuthScope.read(context).signOut();
+@@ -87,8 +88,8 @@ class ProfilePage extends StatelessWidget {
+     final device = auth.device;
+     final settings = auth.settings;
+     final allowed = [
+-      if (settings.computer) 'Computer',
+-      if (settings.browser) 'Browser',
++      if (settings.computer) '电脑',
++      if (settings.browser) '浏览器',
+       if (settings.workspace) 'Workspace',
+     ];
+     final side = AppLayout.centeredInset(
+@@ -107,36 +108,36 @@ class ProfilePage extends StatelessWidget {
+         _Identity(account: auth.account),
+         const SizedBox(height: 28),
+         _Section(
+-          title: 'Your computer',
++          title: '工作电脑',
+           footer: device.local
+               ? 'The workspace, browser and screen the assistant uses run on its server.'
+-              : 'The workspace, browser and screen the assistant uses are all on your own computer.',
++              : '助手使用的文件、浏览器和桌面都在你的工作电脑上。',
+           rows: [
+             _Row(
+               icon: Icons.desktop_windows_outlined,
+-              title: 'Computer',
++              title: '电脑',
+               value: !device.paired
+                   ? 'Not connected'
+                   : device.online
+-                  ? 'Online'
+-                  : 'Offline',
++                  ? '已连接'
++                  : '离线',
+               onTap: () => pushSubPage<void>(context, const DevicePage()),
+             ),
+             _Row(
+               icon: Icons.shield_outlined,
+-              title: 'Permissions',
++              title: '可用能力',
+               value: allowed.isEmpty ? 'All off' : '${allowed.length} of 3 on',
+               onTap: () => pushSubPage<void>(context, const PermissionsPage()),
+             ),
+           ],
+         ),
+         _Section(
+-          title: 'Browser',
+-          footer: 'New chats start signed out of all websites.',
++          title: '浏览器',
++          footer: '清除后，浏览器需要重新登录网站。',
+           rows: [
+             _Row(
+               icon: Icons.cookie_outlined,
+-              title: 'Clear cookies',
++              title: '清除登录状态',
+               showChevron: false,
+               onTap: () => _clearCookies(context),
+             ),
+@@ -145,7 +146,7 @@ class ProfilePage extends StatelessWidget {
+         _Section(
+           rows: [
+             _Row(
+-              title: 'Log out',
++              title: '退出登录',
+               destructive: true,
+               centered: true,
+               onTap: () => _logOut(context),
 diff --git a/examples/showcase/openmuse/app/lib/pages/root_shell.dart b/examples/showcase/openmuse/app/lib/pages/root_shell.dart
-index 9cc8b51..77f0c25 100644
+index 9cc8b51..a4e5892 100644
 --- a/examples/showcase/openmuse/app/lib/pages/root_shell.dart
 +++ b/examples/showcase/openmuse/app/lib/pages/root_shell.dart
 @@ -1,7 +1,4 @@
@@ -227,7 +630,7 @@ index 9cc8b51..77f0c25 100644
  import '../state/navigation.dart';
  import '../theme/app_theme.dart';
  import 'activity/activity_page.dart';
-@@ -10,33 +7,10 @@ import 'profile/profile_page.dart';
+@@ -10,83 +7,43 @@ import 'profile/profile_page.dart';
  
  class RootShell extends StatelessWidget {
    const RootShell({super.key});
@@ -261,10 +664,19 @@ index 9cc8b51..77f0c25 100644
      return Scaffold(
        backgroundColor: AppColors.canvas,
        resizeToAvoidBottomInset: false,
-@@ -52,42 +26,16 @@ class RootShell extends StatelessWidget {
-               ],
-             ),
-           ),
+-      body: Stack(
++      body: Column(
+         children: [
+-          Positioned.fill(
+-            child: IndexedStack(
+-              index: index,
+-              children: [
+-                const HomePage(),
+-                ActivityPage(visible: index == ShellNavigation.activity),
+-                const ProfilePage(),
+-              ],
+-            ),
+-          ),
 -          Positioned(
 -            left: 0,
 -            right: 0,
@@ -296,22 +708,37 @@ index 9cc8b51..77f0c25 100644
 -                        ),
 -                      ),
 -                    ),
--                  ),
--                ),
 +          if (index != ShellNavigation.home)
-+            Positioned(
-+              top: MediaQuery.paddingOf(context).top + 8,
-+              left: 12,
-+              child: IconButton.filledTonal(
-+                tooltip: '返回对话',
-+                onPressed: () => navigation.go(ShellNavigation.home),
-+                icon: const Icon(Icons.arrow_back_rounded),
++            SafeArea(
++              bottom: false,
++              child: Align(
++                alignment: Alignment.centerLeft,
++                child: Padding(
++                  padding: const EdgeInsets.only(left: 12, top: 4),
++                  child: TextButton.icon(
++                    onPressed: () => navigation.go(ShellNavigation.home),
++                    icon: const Icon(Icons.arrow_back_rounded, size: 20),
++                    label: const Text('返回对话'),
+                   ),
+                 ),
                ),
              ),
--          ),
++          Expanded(
++            child: MediaQuery.removePadding(
++              context: context,
++              removeTop: index != ShellNavigation.home,
++              child: IndexedStack(
++                index: index,
++                children: [
++                  const HomePage(),
++                  ActivityPage(visible: index == ShellNavigation.activity),
++                  const ProfilePage(),
++                ],
++              ),
++            ),
+           ),
          ],
        ),
-     );
 diff --git a/examples/showcase/openmuse/app/lib/theme/app_theme.dart b/examples/showcase/openmuse/app/lib/theme/app_theme.dart
 index 5a52a34..057693c 100644
 --- a/examples/showcase/openmuse/app/lib/theme/app_theme.dart

@@ -1,0 +1,8 @@
+{
+  "launch_command": "run_demo.py --data-dir isolated-temp --http-port 18878",
+  "health": 200,
+  "web": 200,
+  "bootstrap": 200,
+  "isolated_database": true,
+  "isolated_shutdown_exit_code": 0
+}
