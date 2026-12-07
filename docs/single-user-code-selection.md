@@ -66,3 +66,13 @@
 第一次运行从打开浏览器到截图约 5.98 秒。第二次加入输入和点击后的同段流程约 1.07 秒。这是两次开发探测，计时范围不同，不能当作性能对照或正式延迟指标。测试没有调用模型，也没有经过手机网络或 WebSocket 接管页面。
 
 复现脚本见 `experiments/probe_workagent_browser.py`。在固定版本 WorkAgentSDK 源码根目录，使用已安装 SDK 和 Playwright 的虚拟环境运行 `PYTHONPATH=. .venv/bin/python <脚本绝对路径>`。脚本使用独立临时数据目录和本地网页，默认 Chrome 路径适用于当前 macOS。测试账号登录保持、模型自主操作、手机点击到画面更新的完整耗时仍待实测。
+
+## 接管接口与持久状态实测
+
+使用 FastAPI TestClient 在应用生命周期内注册测试账号、创建对话，并以 Bearer token 连接 `/api/control` 浏览器 WebSocket。收到了真实 Chrome 的画面元数据和 2158 字节 JPEG，错误动作返回明确错误，done 正常结束。此实验经过应用路由和鉴权，但使用进程内客户端，页面为 about:blank，尚未覆盖真实手机网络、坐标输入及并发接管。
+
+本地测试服务设置持久 Cookie 后，关闭 Session 与 Runner，再使用同一 profile 启动新 Runner，测试页面回读 authenticated。初次自动选择浏览器遇到页面超时，指定本机 Chrome 可执行路径后通过。后续部署应固定浏览器版本和路径，并重复测试启动可靠性。测试 Cookie 属于本地虚构账号，不能替代真实邮箱登录证据。
+
+脚本为 `experiments/probe_openmuse_control.py` 与 `experiments/probe_workagent_persistence.py`。运行位置为 SDK 源码根目录，使用其 `.venv` 和 `PYTHONPATH=.`。持久状态脚本会在 SDK 的本机浏览器目录下创建独立 probe 配置。
+
+当前环境未配置所检查的 DashScope、OpenAI、Anthropic、DeepSeek API Key，Flutter/Dart 也未安装。真实模型规划任务尚未执行。
