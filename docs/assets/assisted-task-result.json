@@ -1,0 +1,21 @@
+{
+  "scenario": "synthetic course notice plus team notes",
+  "planning": "live assistant supplied each model turn via local queue",
+  "model_api_called": false,
+  "files": [
+    {
+      "name": "preparation-checklist.md",
+      "bytes": 1792,
+      "sha256": "6817f63b72f15b734a3b201fc05fff17f93c1b1f25a73194fbbe0f2324193394",
+      "vm_and_download_match": true
+    },
+    {
+      "name": "teacher-email-draft.md",
+      "bytes": 805,
+      "sha256": "21740476f8e354282e183264f0de930c8af8d8b016f0e46fc03c15c6206698ab",
+      "vm_and_download_match": true
+    }
+  ],
+  "mail_sent": false,
+  "page_errors": []
+}

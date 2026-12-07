@@ -90,3 +90,16 @@ limactl start orca-workspace --tty=false
 两个补丁保存在 `experiments/openmuse-browser-private-hosts.patch` 与 `experiments/workagent-browser-image-format.patch`，相对固定 SDK 版本；配套小检查是 `test_openmuse_browser_private_hosts.py` 和 `test_browser_image_format.py`。补丁应应用到固定 SDK checkout 后再运行后端。浏览器安装命令为 guest SDK venv 内 `pip install playwright`、`python -m playwright install --with-deps chromium`，随后运行配置脚本并使用 `start_lima_device.py --browser`。
 
 按用户最新要求，不把虚拟化作为主项目：本机可继续承担工作电脑，现有 VM 留作已验证的备选执行环境；暂不租云机、不增加虚拟机调度设施。下一项重点是聊天到真实文件交付。图像与域名兼容检查通过，不等于整个产品或模型任务已完成。
+
+
+## 手机界面接管与同源部署（2026-12-07 后续实测）
+
+已从 Flutter 手机触控布局（390×844）进入连接面板、接管真实 Linux VM、点击输入框、通过页面键盘输入新内容、点击保存，并在 VM 文件系统读回完全一致的新内容；关闭接管后回到聊天。脚本 `experiments/probe_mobile_control.py`。回环 HTTPS 首次流程 2414 ms；使用 Mac 的局域网 IPv4 地址复测 2711 ms，5 帧实际桌面画面，零 pageerror。单次开发观测，不含模型规划，不作为产品成功率或 p95。
+
+同源改动：Web 默认后端取 `Uri.base.origin`，保留 `OPENMUSE_SERVER` 编译覆盖；FastAPI 在设置 `OPENMUSE_WEB_DIR` 时提供构建页面。API、附件、SSE 和 WSS 共用 HTTPS 地址。补丁 `experiments/openmuse-same-origin-web.patch`，Flutter release 重新构建通过。TLS 下也重跑了附件上传、固定计划回传、刷新恢复与下载，字节完全一致。
+
+当前同一个 Hypercorn 0.18.0 进程提供 HTTPS 18443 与仅本机可用的 HTTP 18870（给已配对的 Lima 客体使用），不运行两个共享数据库的 Agent 后端。双绑定依据 [Hypercorn 官方配置](https://hypercorn.readthedocs.io/en/latest/how_to_guides/configuring.html)。开发 TLS 证书放在 `/tmp/orca-demo-tls`，私钥权限 600，不随仓库或审查包交付；浏览器测试显式接受自签证书。真实手机正式使用仍需受信任证书或 USB 本机转发，不能把自动化的证书接受设置当成手机已配置。
+
+局域网复测的浏览器仍运行在 Mac 上，证明服务地址不再写死 localhost；本轮 `adb devices -l` 为空，未声称实体手机实测完成。该链路为真实接管执行，当前聊天推理仍是明确标记的文件固定计划。下一项产品工作是开发演示规划桥：手机任务进入真实待办，由当前助手辅助规划并通过已有工具执行，结果与后续追问保留在同一对话。
+
+![手机触控布局下操作真实 VM 并保存](assets/mobile-control-saved.png)

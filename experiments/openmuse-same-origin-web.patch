@@ -1,0 +1,44 @@
+diff --git a/examples/showcase/openmuse/app/lib/state/auth_store.dart b/examples/showcase/openmuse/app/lib/state/auth_store.dart
+index b04517f..d2c83b0 100644
+--- a/examples/showcase/openmuse/app/lib/state/auth_store.dart
++++ b/examples/showcase/openmuse/app/lib/state/auth_store.dart
+@@ -94,6 +94,7 @@ class AuthStore extends ChangeNotifier {
+   static String get defaultServer {
+     const fromBuild = String.fromEnvironment('OPENMUSE_SERVER');
+     if (fromBuild.isNotEmpty) return fromBuild;
++    if (kIsWeb) return Uri.base.origin;
+     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+       return 'http://10.0.2.2:8000';
+     }
+diff --git a/examples/showcase/openmuse/server/main.py b/examples/showcase/openmuse/server/main.py
+index b3af2e2..d400b28 100644
+--- a/examples/showcase/openmuse/server/main.py
++++ b/examples/showcase/openmuse/server/main.py
+@@ -1,12 +1,14 @@
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import sys
+ from contextlib import asynccontextmanager
+ from pathlib import Path
+ 
+ from fastapi import FastAPI
+ from fastapi.middleware.cors import CORSMiddleware
++from fastapi.staticfiles import StaticFiles
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ 
+@@ -73,3 +75,12 @@ async def health():
+     from openmuse.state import app_state
+ 
+     return {"ok": True, "model": app_state().settings.model}
++
++
++# Optional same-origin Web deployment: API/WebSocket routes above take precedence.
++web_dir = os.environ.get("OPENMUSE_WEB_DIR")
++if web_dir:
++    root = Path(web_dir).expanduser().resolve()
++    if not (root / "index.html").is_file():
++        raise ValueError("OPENMUSE_WEB_DIR must contain a built Flutter index.html")
++    app.mount("/", StaticFiles(directory=root, html=True), name="web")

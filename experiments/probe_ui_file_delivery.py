@@ -5,7 +5,7 @@ already paired guest. Uses the fixed-plan server; no model API calls.
 The Files tile uses a screenshot-derived coordinate at 1100x820 because the
 current Flutter modal exposes only its scrim to accessibility automation.
 """
-import asyncio,json,re,httpx,hashlib,time
+import asyncio,json,re,httpx,hashlib,time,os
 from pathlib import Path
 from playwright.async_api import async_playwright
 async def main():
@@ -13,14 +13,14 @@ async def main():
  state=json.loads(Path('/tmp/orca-vm-probe-session.json').read_text())
  async with async_playwright() as p:
   browser=await p.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
-  page=await browser.new_page(viewport={'width':1100,'height':820})
+  page=await browser.new_page(viewport={'width':1100,'height':820},ignore_https_errors=True)
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   async def ready():
    await page.locator('flt-glass-pane').wait_for(state='attached')
    placeholder=page.get_by_role('button',name='Enable accessibility')
    if await placeholder.count():await placeholder.dispatch_event('click')
    await page.get_by_role('textbox').first.wait_for()
-  await page.goto('http://127.0.0.1:18871',wait_until='networkidle');await ready()
+  await page.goto(os.environ.get('ORCA_UI_URL','http://127.0.0.1:18870'),wait_until='networkidle');await ready()
   for label,value in [('Email',login['email']),('Password',login['password'])]:
    field=page.locator('[data-semantics-role="text-field"][aria-label="'+label+'"]')
    await field.click();await page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')

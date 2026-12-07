@@ -1,0 +1,13 @@
+{
+  "mode": "touch-emulated mobile UI, real VM, developer-directed",
+  "viewport": "390x844",
+  "tls_same_origin": true,
+  "vm_file_readback": true,
+  "returned_to_chat": true,
+  "received_frames": 5,
+  "flow_ms": 2711,
+  "page_errors": [],
+  "model_api_called": false,
+  "access": "Mac LAN IPv4 origin; browser runs on this Mac, not a physical phone",
+  "tls_certificate": "local self-signed certificate; browser test explicitly accepts it"
+}
