@@ -75,4 +75,4 @@
 
 脚本为 `experiments/probe_openmuse_control.py` 与 `experiments/probe_workagent_persistence.py`。运行位置为 SDK 源码根目录，使用其 `.venv` 和 `PYTHONPATH=.`。持久状态脚本会在 SDK 的本机浏览器目录下创建独立 probe 配置。
 
-当前环境未配置所检查的 DashScope、OpenAI、Anthropic、DeepSeek API Key，Flutter/Dart 也未安装。真实模型规划任务尚未执行。
+此前环境未配置所检查的 DashScope、OpenAI、Anthropic、DeepSeek API Key。后续已初始化 Flutter 3.50.2 / Dart 3.14.2 并安装客户端依赖；静态分析报告 34 项弃用 info，退出码 1。真实模型规划任务尚未执行。最新测试与部署选择见 [工作区部署决策](workspace-deployment-decision.md)。

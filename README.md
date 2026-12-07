@@ -72,7 +72,8 @@ Android 对话、分享与文件入口
 ## 技术依据与验证
 
 - [单用户 Demo 的源码选型与复现入口](docs/single-user-code-selection.md)
-
+- [本机与虚拟机部署决策及真实测试](docs/workspace-deployment-decision.md)
+- [OpenMuse 客户端与工作区的本机复现步骤](docs/openmuse-local-reproduction.md)
 - [Muse 与 Grok Bot 实现研究及 Demo 工程架构](docs/product-architecture-research.md)
 - [详细技术方案与实验计划](docs/technical-plan.md)
 - [Google FunctionGemma 文档](https://ai.google.dev/gemma/docs/functiongemma)
