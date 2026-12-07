@@ -71,7 +71,7 @@ python3 experiments/run_demo.py \
 
 ## 仍影响最终产品的缺口
 
-- 持续运行期间发现Hypercorn关闭部分TLS连接时出现 `SSL shutdown timed out` 清理异常；文档与接管主链路已完成，但长期连接清理仍需修复，不能将短流程无错推广成服务长期无错。
+- 特定TLS连接关闭异常已复现并修复，通过默认30秒超时的实际服务检查；长期运行压测仍未完成，详见[TLS清理验证](tls-connection-cleanup.md)。
 
 - 实体Android手机、原生手机操作与当前Flutter界面的统一还未验收。
 - 真实邮箱草稿、登录接管和跨第三方服务任务尚未验证；当前交付的是邮件文本草稿。

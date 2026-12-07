@@ -1,0 +1,9 @@
+{
+  "real_demo_https_listener": true,
+  "production_tls_shutdown_timeout_unchanged_seconds": 30,
+  "uncooperative_peer_closed_after_ms": 30101,
+  "encrypted_response_bytes_received": 2977,
+  "subsequent_health_request_200": true,
+  "native_device_still_online": true,
+  "server_error_lines": 0
+}

@@ -1,0 +1,17 @@
+{
+  "two_real_tls_requests_received": true,
+  "both_connection_callbacks_finished": true,
+  "callback_duration_ms": [
+    205,
+    1
+  ],
+  "uncooperative_peer_received_encrypted_response_bytes": 704,
+  "normal_tls_request_after_timeout_succeeded": true,
+  "connection_errors": [
+    {
+      "type": "TimeoutError",
+      "message": "SSL shutdown timed out"
+    }
+  ],
+  "log_filters_added": false
+}

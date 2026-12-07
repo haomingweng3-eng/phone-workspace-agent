@@ -1,0 +1,14 @@
+{
+  "three_real_tls_requests_received": true,
+  "all_connection_callbacks_finished": true,
+  "callback_duration_ms": [
+    203,
+    1,
+    3
+  ],
+  "uncooperative_peer_received_encrypted_response_bytes": 704,
+  "normal_tls_request_after_timeout_succeeded": true,
+  "connection_errors": [],
+  "log_filters_added": false,
+  "ordinary_application_error_still_logged": true
+}
