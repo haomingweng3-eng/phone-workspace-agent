@@ -4,6 +4,8 @@
 
 ## 先看成果
 
+新增[约2分钟连续演示](complete-demo-story.md)：三份中文材料上传、冲突与预算核对、两份文件下载、续改91字短版及原稿保留。原始录像未剪接或加速；规划为当前开发助手协作，完整时间含操作者等待。
+
 ![桌面端实际运行画面](assets/showcase-desktop.png)
 
 [手机界面](assets/showcase-mobile.png) · [首次生成两份文件](assets/assisted-task-mobile.png) · [续改](assets/followup-mobile.png) · [手机触控布局接管电脑](assets/mobile-control-saved.png)。都是实际运行截图，手机画面来自390×844触控模拟，实体手机尚未接入。

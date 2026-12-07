@@ -1,0 +1,61 @@
+{
+  "real_ui_submission": true,
+  "three_synthetic_attachments": true,
+  "native_mac_execution": true,
+  "ui_downloads_match_mac_files": true,
+  "authenticated_api_downloads_match_mac_files": true,
+  "both_turns_completed": true,
+  "original_draft_preserved_by_recording_run": true,
+  "short_body_characters": 91,
+  "files": [
+    {
+      "name": "科普展-执行清单.md",
+      "bytes": 2833,
+      "sha256": "623a6b0a53880341753f55b3be08b9772c7f86a9871d2a9a36fc86214cafd09f"
+    },
+    {
+      "name": "科普展-沟通草稿.md",
+      "bytes": 833,
+      "sha256": "d099b8cd50123fb769609917491fe568d05e51eee169766d25eef53ee38e0bbe"
+    },
+    {
+      "name": "科普展-沟通短版.md",
+      "bytes": 343,
+      "sha256": "bb12f9f5cc20b8b3646ef3c7ab6c2c45432b0c30e58b5450c2e52916df1d0a33"
+    }
+  ],
+  "server_recorded_turn_duration_ms_including_live_operator_wait": [
+    75436,
+    34779
+  ],
+  "server_recorded_tool_steps": [
+    7,
+    2
+  ],
+  "recording_duration_seconds": 118.84,
+  "entire_video_decoded_without_errors": true,
+  "recording": "continuous original Playwright recording, no speedup or splicing",
+  "planning": "live development assistant",
+  "model_api_called": false,
+  "physical_phone_tested": false,
+  "recording_run_page_errors": [],
+  "recorder_path_write_error_after_capture": "fixed str(Path) conversion; completed recording and downloads audited separately",
+  "input_files": [
+    {
+      "name": "活动通知.txt",
+      "bytes": 293,
+      "sha256": "37c771629b3ac167867570ab58ee8a7bc90c4e2a779f9f91e6e0abaa1f09def3"
+    },
+    {
+      "name": "场地回复.txt",
+      "bytes": 337,
+      "sha256": "df03b1c4e059d60dad2d16e0239cef966fb26cec9539588f704f9ae7307dd557"
+    },
+    {
+      "name": "小组记录.txt",
+      "bytes": 515,
+      "sha256": "6f7411213fbe30e8d8675748d653e240eac7dba3e934d12bd43299f6f31d19ac"
+    }
+  ],
+  "original_video_sha256": "98da1a3ed2cf51ba36daa2330aa7b60eee9c3d555fb436e75d4e3a8ee4d52c1a"
+}
