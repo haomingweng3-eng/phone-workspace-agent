@@ -20,8 +20,10 @@ entries = {}
 def add(path, target):
     if not path.is_file() or path.is_symlink():
         return
-    if any(p in ("__pycache__", ".git", ".venv", "data", "node_modules") for p in path.parts):
+    if any(p in ("__pycache__", ".git", ".venv", "node_modules") for p in path.parts):
         raise ValueError("Unexpected runtime path in bundle: " + str(target))
+    if path.is_relative_to(sdk / "examples/showcase/openmuse/server/data"):
+        raise ValueError("Server database directory must not be packaged")
     entries[str(target)] = path
 
 
