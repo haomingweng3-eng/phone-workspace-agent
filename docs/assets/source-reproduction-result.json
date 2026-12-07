@@ -11,8 +11,9 @@
     "openmuse-remote-touch.patch",
     "openmuse-document-formats.patch",
     "openmuse-calendar-and-multimodel.patch",
-    "openmuse-shell-approval-default.patch"
+    "openmuse-shell-approval-default.patch",
+    "openmuse-personal-product.patch"
   ],
-  "tracked_changed_files_matching": 28,
-  "new_source_files_matching": 8
+  "tracked_changed_files_matching": 39,
+  "new_source_files_matching": 11
 }

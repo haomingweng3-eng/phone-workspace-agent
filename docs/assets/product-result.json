@@ -1,0 +1,16 @@
+{
+  "model_api_called": false,
+  "planner": "AssistedPlanner with developer decisions",
+  "physical_phone_tested": false,
+  "denied_no_chart": true,
+  "denial_error_code": "denied",
+  "chart_executed_in_lima_srt": true,
+  "memory_lookup_in_app": true,
+  "official_web_fetch_in_app": true,
+  "browser_takeover_returned": true,
+  "calendar_readback": true,
+  "reminder_at": "2026-12-07T20:12:28+00:00",
+  "page_closed_before_trigger": true,
+  "scheduler_background_triggered": true,
+  "page_errors": []
+}

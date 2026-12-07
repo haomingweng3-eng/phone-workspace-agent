@@ -69,10 +69,11 @@ Android 对话、分享与文件入口
 
 ## 当前状态
 
-当前运行Flutter对话界面、FastAPI、Runner/Relay、SQLite与本地Lima Linux执行节点。原生文档工具与工作区开关已经进入正式工具层，界面有原创几何头像、会话摘要、文件卡片和接管入口。已决定部署Ubuntu24.04云主机，尚未部署；Lima SRT Shell审批与ZIP交付已实测，日历审批与ICS由协作方实现并纳入源码。实体手机、独立API规划和真实邮箱服务仍待验收；原Android端侧模型原型尚未与新界面统一。
+当前运行Flutter对话界面、FastAPI、Runner/Relay、SQLite与本地Lima Linux执行节点。原生文档工具与工作区开关已经进入正式工具层，界面有原创几何头像、会话摘要、文件卡片和接管入口。最新路线继续使用本机Mac＋Lima，不租云主机；Lima SRT Shell审批与ZIP交付已实测，日历审批与ICS由协作方实现并纳入源码。实体手机、独立API规划和真实邮箱服务仍待验收；原Android端侧模型原型尚未与新界面统一。
 
 ## 技术依据与验证
 
+- [本机版完整场景：记忆、联网、图表、日历与后台提醒](docs/local-product-demo.md)
 - [成熟产品完整体验与项目差距（Muse / Grok Bot）](docs/mature-product-experience-audit.md)
 - [现成组件核查：MCP、邮件、记忆与下一条演示主线](docs/component-reuse-audit.md)
 - [Shell审批到ZIP交付实测](docs/shell-approval.md)

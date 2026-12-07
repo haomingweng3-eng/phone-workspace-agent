@@ -18,6 +18,8 @@ if args.sandbox and Path(sys.executable).is_relative_to(Path.home()):
     os.execv(str(trusted_python), [str(trusted_python), __file__, *sys.argv[1:]])
 config_path = args.config.expanduser() if args.config else Path.home() / ".openmuse" / "device.json"
 config = json.loads(config_path.read_text())
+if args.sandbox:
+    os.environ["PATH"] = str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", "")
 os.environ["DISPLAY"] = ":1"
 os.environ.setdefault("WORK_AGENT_DEVICE_RECONNECT_MAX_DELAY", "3")
 os.environ["NO_PROXY"] = "localhost,127.0.0.1,host.lima.internal"

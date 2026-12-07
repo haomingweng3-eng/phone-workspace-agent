@@ -41,8 +41,9 @@ add(sdk / "work_agent_sdk/browser/driver/images.py", "upstream/WorkAgentSDK/work
 add(sdk / "examples/showcase/openmuse/server/openmuse/document_tools.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/document_tools.py")
 add(sdk / "examples/showcase/openmuse/server/openmuse/browser_handoff.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/browser_handoff.py")
 add(sdk / "examples/showcase/openmuse/server/openmuse/calendar_tools.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/calendar_tools.py")
+add(sdk / "examples/showcase/openmuse/server/openmuse/mcp_tools.py", "upstream/WorkAgentSDK/examples/showcase/openmuse/server/openmuse/mcp_tools.py")
 app = sdk / "examples/showcase/openmuse/app"
-for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "lib/state/reconnect_policy.dart", "test/assistant_status_test.dart"):
+for name in ("lib/glass/assistant_avatar.dart", "lib/models/assistant_status.dart", "lib/state/reconnect_policy.dart", "test/assistant_status_test.dart", "lib/utils/calendar_preview.dart", "test/review_semantics_test.dart"):
     add(app / name, "upstream/WorkAgentSDK/examples/showcase/openmuse/app/" + name)
 for parent in ("web", "build/web"):
     for path in (app / parent).rglob("*"):
@@ -59,11 +60,11 @@ manifest = {
     "excluded": "credentials, account databases, browser profiles, VM disk, virtualenv, node_modules",
     "files": {target: hashlib.sha256(path.read_bytes()).hexdigest() for target, path in entries.items()},
 }
-readme = """语指事成 · 第二阶段审查包
+readme = """语指事成 · 第三阶段审查包
 
 先读 project/docs/GEMINI_REVIEW_HANDOFF.md。
-当前版本：对话、开发协作规划、文档与本地日历、Lima SRT Shell审批、文件交付和桌面接管。
-规划由当前开发助手逐轮提供；没有接独立模型 API。已决定部署 Ubuntu 云主机，尚未部署。
+当前版本：中文对话与审批、Memory/Fetch MCP、Lima图表、日历ICS、接管与后台提醒；仍使用开发协作规划。
+规划由当前开发助手逐轮提供；没有接独立模型 API。按最新目标使用本机 Mac + Lima，不租云服务器。
 上游 OpenMuse/WorkAgentSDK 为 Apache-2.0；许可证在 upstream/WorkAgentSDK/LICENSE。
 upstream 是固定上游加项目补丁，不是 Muse/Grok Bot 内部源码。
 
