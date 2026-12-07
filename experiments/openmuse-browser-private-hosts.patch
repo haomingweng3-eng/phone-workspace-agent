@@ -1,0 +1,33 @@
+diff --git a/examples/showcase/openmuse/server/openmuse/config.py b/examples/showcase/openmuse/server/openmuse/config.py
+index b24d54a..4838a23 100644
+--- a/examples/showcase/openmuse/server/openmuse/config.py
++++ b/examples/showcase/openmuse/server/openmuse/config.py
+@@ -56,6 +56,7 @@ class Settings:
+ 
+     computer_deny: list[str]
+ 
++    browser_private_hosts: list[str] = field(default_factory=list)
+     max_upload_bytes: int = 20 * 1024 * 1024
+ 
+     @property
+@@ -105,6 +106,7 @@ def load_settings() -> Settings:
+         sandbox_network=_list("OPENMUSE_SANDBOX_NETWORK", "pypi.org,files.pythonhosted.org"),
+         sandbox_deny_home=_bool("OPENMUSE_SANDBOX_DENY_HOME", True),
+         browser_deny=_list("OPENMUSE_BROWSER_DENY", ""),
++        browser_private_hosts=_list("OPENMUSE_BROWSER_PRIVATE_HOSTS", ""),
+         browser_headless=_bool("OPENMUSE_BROWSER_HEADLESS", True),
+         computer_deny=_list("OPENMUSE_COMPUTER_DENY", ""),
+     )
+diff --git a/examples/showcase/openmuse/server/openmuse/resources.py b/examples/showcase/openmuse/server/openmuse/resources.py
+index 405a7e8..8b892f4 100644
+--- a/examples/showcase/openmuse/server/openmuse/resources.py
++++ b/examples/showcase/openmuse/server/openmuse/resources.py
+@@ -55,7 +55,7 @@ def browser_for(user: User, settings: Settings) -> Browser:
+         profile=f"openmuse-{user.id}-{generation}" if settings.local else f"openmuse-{generation}",
+         policy=BrowserPolicy.standard(
+             deny=list(settings.browser_deny),
+-            private=False,
++            private=list(settings.browser_private_hosts) or False,
+             enable=["file_upload"],
+         ),
+         headless=settings.browser_headless,

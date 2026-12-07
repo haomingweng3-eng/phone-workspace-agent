@@ -66,7 +66,10 @@ async def control(args):
         response.raise_for_status()
         info = response.json()["info"]
         print("device", {k: info.get(k) for k in ("online", "os", "screen", "browser")})
-        assert info.get("online") and info.get("screen"), "Guest screen is not ready"
+        capability = "screen" if args.target == "computer" else "browser"
+        assert info.get("online") and info.get(capability), "Guest capability is not ready"
+    if args.navigate and args.target != "browser":
+        raise ValueError("--navigate requires --target browser")
     actions = json.loads(Path(args.actions).read_text()) if args.actions else []
     if actions and not args.expected_note:
         raise ValueError("Use --expected-note to verify fixture actions")
@@ -78,9 +81,11 @@ async def control(args):
         if previous.returncode == 0 and previous.stdout == args.expected_note:
             raise ValueError("Use a fresh expected note; an old file cannot prove a new action succeeded")
     started = time.perf_counter()
-    url = BASE.replace("http://", "ws://") + "/api/control?target=computer&chat_id=" + state["chat_id"]
+    url = BASE.replace("http://", "ws://") + "/api/control?target=" + args.target + "&chat_id=" + state["chat_id"]
     async with websockets.connect(url, additional_headers=headers, max_size=8 * 1024 * 1024, proxy=None) as ws:
+        metadata = {}
         async def frame():
+            nonlocal metadata
             while True:
                 packet = await asyncio.wait_for(ws.recv(), 30)
                 if isinstance(packet, bytes):
@@ -88,11 +93,23 @@ async def control(args):
                 event = json.loads(packet)
                 if event.get("type") in ("error", "closed"):
                     raise RuntimeError(event)
+                metadata = event
                 print("frame_metadata", event)
 
         picture = await frame()
         Path(args.output).write_bytes(picture)
         print("first_frame_ms", round((time.perf_counter() - started) * 1000))
+        if args.navigate:
+            await ws.send(json.dumps({"type": "input", "action": "navigate", "url": args.navigate}))
+            deadline = time.monotonic() + 45
+            while time.monotonic() < deadline:
+                picture = await frame()
+                if metadata.get("url", "").rstrip("/") == args.navigate.rstrip("/"):
+                    Path(args.output).write_bytes(picture)
+                    print("browser_navigated", True)
+                    break
+            else:
+                raise TimeoutError("Browser did not reach the requested URL")
         for action in actions:
             await ws.send(json.dumps({**action, "type": "input"}))
         if args.expected_note:
@@ -126,6 +143,8 @@ async def control(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pair", action="store_true")
+    parser.add_argument("--target", choices=("computer", "browser"), default="computer")
+    parser.add_argument("--navigate", help="Public URL to open through the browser control route")
     parser.add_argument("--actions", help="JSON array of input events for the local test fixture")
     parser.add_argument("--expected-note")
     parser.add_argument("--output", default="/tmp/orca-vm-screen.jpg")

@@ -1,0 +1,120 @@
+diff --git a/work_agent_sdk/browser/driver/live.py b/work_agent_sdk/browser/driver/live.py
+index 3a90bf9..e84768a 100644
+--- a/work_agent_sdk/browser/driver/live.py
++++ b/work_agent_sdk/browser/driver/live.py
+@@ -8,6 +8,8 @@ from collections.abc import AsyncIterator
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING, Any
+ 
++from work_agent_sdk.browser.driver.images import image_format, png_size
++
+ if TYPE_CHECKING:
+     from work_agent_sdk.browser.driver.contexts import BrowserContext
+     from work_agent_sdk.browser.driver.pages import Tab
+@@ -59,6 +61,7 @@ class Screencast:
+         self.tab = tab
+         self.max_size = max_size
+         self.quality = quality
++        self.image_format = image_format()
+         self.interval = 1 / max(0.1, max_fps)
+         self.watchers: set[asyncio.Queue] = set()
+         self.last: BrowserFrame | None = None
+@@ -91,8 +94,8 @@ class Screencast:
+         await cdp.send(
+             "Page.startScreencast",
+             {
+-                "format": "jpeg",
+-                "quality": self.quality,
++                "format": self.image_format,
++                **({"quality": self.quality} if self.image_format == "jpeg" else {}),
+                 "maxWidth": self.max_size[0],
+                 "maxHeight": self.max_size[1],
+             },
+@@ -116,7 +119,7 @@ class Screencast:
+ 
+         try:
+             image = base64.b64decode(params["data"])
+-            width, height = jpeg_size(image)
++            width, height = png_size(image) if self.image_format == "png" else jpeg_size(image)
+             metadata = params.get("metadata") or {}
+             page = self.tab.page
+             url = page.url
+diff --git a/work_agent_sdk/browser/driver/page_actions.py b/work_agent_sdk/browser/driver/page_actions.py
+index 0766513..04c2c2c 100644
+--- a/work_agent_sdk/browser/driver/page_actions.py
++++ b/work_agent_sdk/browser/driver/page_actions.py
+@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
+ 
+ import work_agent_sdk.strings.browser as strings
+ from work_agent_sdk.browser.actions import modifier_keys, playwright_key, types_text
++from work_agent_sdk.browser.driver.images import screenshot_options
+ from work_agent_sdk.browser.driver.network import with_scheme
+ from work_agent_sdk.browser.driver.pages import (
+     ACTION_TIMEOUT,
+@@ -66,7 +67,7 @@ class PageActions:
+         return {"text": strings.OPENED.format(url=page.url), "untrusted": True}
+ 
+     async def do_screenshot(self, tab: Tab, args: dict[str, Any]) -> dict[str, Any]:
+-        return {"image": await with_timeout(tab.page.screenshot(type="jpeg", quality=75, scale="css"), 30)}
++        return {"image": await with_timeout(tab.page.screenshot(**screenshot_options(75), scale="css"), 30)}
+ 
+     async def do_zoom(self, tab: Tab, args: dict[str, Any]) -> dict[str, Any]:
+         x0, y0, x1, y1 = (int(value) for value in args["region"])
+@@ -78,8 +79,7 @@ class PageActions:
+         clip = {"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}
+         data = await with_timeout(
+             tab.page.screenshot(
+-                type="jpeg",
+-                quality=85,
++                **screenshot_options(85),
+                 clip=clip,
+                 scale="device",
+             ),
+diff --git a/work_agent_sdk/browser/service.py b/work_agent_sdk/browser/service.py
+index f501483..ff790da 100644
+--- a/work_agent_sdk/browser/service.py
++++ b/work_agent_sdk/browser/service.py
+@@ -11,6 +11,7 @@ from work_agent_sdk.browser.config import Browser, BrowserPolicy
+ from work_agent_sdk.browser.driver.connections import BrowserContexts
+ from work_agent_sdk.browser.driver.contexts import BrowserContext
+ from work_agent_sdk.browser.driver.downloads import DownloadPlace, resolve_place
++from work_agent_sdk.browser.driver.images import screenshot_options
+ from work_agent_sdk.browser.driver.live import BrowserFrame, follow
+ from work_agent_sdk.browser.driver.pages import PageError
+ from work_agent_sdk.core.coordinates import model_space, to_image
+@@ -124,7 +125,7 @@ class BoundBrowser:
+     async def screenshot(self, tab_id: str | None = None) -> bytes:
+         context = await self.browser_context()
+         tab = await context.tab(self.owner, tab_id)
+-        return await tab.page.screenshot(type="jpeg", quality=75, scale="css")
++        return await tab.page.screenshot(**screenshot_options(75), scale="css")
+ 
+     async def watch(
+         self, *, max_size: tuple[int, int] = (1280, 800), quality: int = 60, max_fps: float = 5
+diff --git a/work_agent_sdk/browser/driver/images.py b/work_agent_sdk/browser/driver/images.py
+new file mode 100644
+index 0000000..91643dc
+--- /dev/null
++++ b/work_agent_sdk/browser/driver/images.py
+@@ -0,0 +1,21 @@
++"""Explicit image-format fallback for runtimes with a broken JPEG encoder."""
++import os
++import struct
++
++
++def image_format() -> str:
++    value = os.environ.get("WORK_AGENT_BROWSER_IMAGE_FORMAT", "jpeg").lower()
++    if value not in ("jpeg", "png"):
++        raise ValueError("WORK_AGENT_BROWSER_IMAGE_FORMAT must be jpeg or png")
++    return value
++
++
++def screenshot_options(quality: int) -> dict:
++    value = image_format()
++    return {"type": value, **({"quality": quality} if value == "jpeg" else {})}
++
++
++def png_size(data: bytes) -> tuple[int, int]:
++    if len(data) < 24 or not data.startswith(b"\x89PNG\r\n\x1a\n") or data[12:16] != b"IHDR":
++        raise ValueError("Invalid PNG frame")
++    return struct.unpack(">II", data[16:24])

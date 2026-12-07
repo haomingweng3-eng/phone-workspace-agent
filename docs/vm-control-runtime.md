@@ -11,7 +11,7 @@
 - 实际输入路径：鉴权 `/api/control?target=computer` WebSocket → SDK 的远程设备连接 → Linux X11 输入 → GUI 保存文件。实际画面沿相反路径返回。
 - 测试账号、配对凭据在本地私有文件中保存，不放入仓库；宿主测试会话文件权限为 0600。
 
-当前设备状态回读为 `online=true, os=linux, screen=true, browser=false`。还没有在虚拟机安装并验证浏览器；宿主 Chrome 测试与本轮 Linux 桌面测试分别记录。
+第一轮设备状态为 `online=true, os=linux, screen=true, browser=false`。后续已启用虚拟机浏览器，当前为 `browser=true`，见下文追加记录；宿主 Chrome 与 Linux 浏览器实测分别记录。
 
 ## 已跑通的真实操作
 
@@ -72,3 +72,21 @@ limactl start orca-workspace --tty=false
 真实模型自主循环、虚拟机浏览器与邮箱登录、中文输入、手机触控接管、后台任务跨进程恢复、重启后的桌面/设备自动启动，都未由本轮测试证明。当前控制接口进入了用户接管模式；尚未实测与同时运行的模型任务之间的互斥。
 
 本地 http/ws 的实验部署不能直接公开到互联网；公网部署需要配置鉴权来源、TLS 与实际网络边界。本轮不是工业安全审计。后续先打通一个真实网页/文档任务，再把进度、文件和接管接到聊天客户端。
+
+## 后续：浏览器控制已通过，停止扩建基础设施
+
+同日安装 Playwright Chromium 159 / build 1255 与依赖，在 guest 启动设备程序时增加 `--browser`。设备曾在后端重启期间报告离线，随后自动重连；这证明设备重连，不代表中断业务任务自动续跑。
+
+经过同一应用鉴权控制接口，打开公开示例网页，回读 URL 与标题，取得可读 PNG 实时画面。最后一次从建立控制连接到导航并取得页面帧约 2379 ms，不含模型、虚拟机启动或手机操作。尚未验证通用网站和真实账号登录。
+
+![Linux 浏览器经应用接口返回的实时画面](assets/orca-vm-browser-live.png)
+
+实际遇到并处理了三个环境问题：
+
+- Ubuntu AppArmor 阻止下载版 Chromium 使用 user namespace。`experiments/configure_lima_browser.py` 按发行版已安装 chrome 配置与 Chromium 官方说明，只为这个可执行文件配置 userns。全局限制仍为 1，没有使用 `--no-sandbox`。[Chromium 官方说明](https://github.com/chromium/chromium/blob/main/docs/security/apparmor-userns-restrictions.md)。
+- 当前宿主代理把 `example.com` 解析到 198.18 段，触发原有私网限制。测试后端显式设置 `OPENMUSE_BROWSER_PRIVATE_HOSTS=example.com`，仅用于该受信测试域名。默认设置保持关闭；127.0.0.1、元数据地址和相似域名仍被测试拒绝。不能把这个例外当成通用网络兼容方案。
+- 本组合下 Chromium 的 JPEG 截图与实时帧有绿色条纹；同页 PNG 截图正常。关闭 GPU 没有修复，因此撤掉了该试验设置。增加 `WORK_AGENT_BROWSER_IMAGE_FORMAT=png` 选项，覆盖实时帧与模型截图路径，默认仍使用 JPEG。最终应用接口画面经实际查看正常。尚未测量 PNG 对大页面的带宽影响。
+
+两个补丁保存在 `experiments/openmuse-browser-private-hosts.patch` 与 `experiments/workagent-browser-image-format.patch`，相对固定 SDK 版本；配套小检查是 `test_openmuse_browser_private_hosts.py` 和 `test_browser_image_format.py`。补丁应应用到固定 SDK checkout 后再运行后端。浏览器安装命令为 guest SDK venv 内 `pip install playwright`、`python -m playwright install --with-deps chromium`，随后运行配置脚本并使用 `start_lima_device.py --browser`。
+
+按用户最新要求，不把虚拟化作为主项目：本机可继续承担工作电脑，现有 VM 留作已验证的备选执行环境；暂不租云机、不增加虚拟机调度设施。下一项重点是聊天到真实文件交付。图像与域名兼容检查通过，不等于整个产品或模型任务已完成。
