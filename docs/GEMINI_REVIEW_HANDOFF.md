@@ -16,6 +16,8 @@
 
 已完成[退出与重启恢复实测](restart-recovery.md)：修复Python 3.14长连接退出卡住，验证页面不刷新续接原任务，原文件仍可下载。当前单用户服务使用HTTP/1.1，实际测试页面与服务端均无错误。
 
+已补上[本机电脑执行实测](native-computer-execution.md)：同一套正式工具直接在Mac浏览网页、保存和交付2474字节文件，下载与本机文件一致；未开启整机控制。
+
 ## 实际架构
 
 ```text
@@ -24,7 +26,7 @@ Flutter 对话界面
   → Runner / Relay + SQLite：运行生命周期、历史、实时事件
   → 可替换规划器：当前 AssistedPlanner；以后模型 API
   → 工具层：文档读写 / 文件交付 / 浏览器 / 桌面
-  → 执行节点：当前 Mac 内的 Lima Linux；可换工作电脑
+  → 执行节点：已验证 Mac 原生节点和 Mac 内的 Lima Linux 节点
 ```
 
 Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmuse/document_tools.py`，由原有 workspace Gate 控制，不依赖演示规划器。`OPENMUSE_FILES_ONLY=true` 提供原生文档能力并移除Shell工具；默认正常沙箱模式保留。关闭工作区后，读写与交付工具均不再暴露给规划器，已经过实际Agent请求验证。

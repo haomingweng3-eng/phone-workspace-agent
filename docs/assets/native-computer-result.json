@@ -1,0 +1,21 @@
+{
+  "device_os": "macos",
+  "execution_on_host_mac": true,
+  "rented_server": false,
+  "vm_required_for_this_task": false,
+  "native_browser_navigation": true,
+  "native_document_saved_read_back_and_shared": true,
+  "chat_artifact_download_matches_mac_file": true,
+  "bytes": 2474,
+  "sha256": "dffdbca9e8ac036d9194b0108f0542d34cee757060ea734bf09a518d3f32498a",
+  "whole_desktop_control_enabled": false,
+  "shell_enabled": false,
+  "phone_sized_touch_browser": true,
+  "physical_phone_tested": false,
+  "page_errors": [],
+  "planning": "live development assistant",
+  "model_api_called": false,
+  "task_submitted_via": "authenticated API",
+  "artifact_downloaded_via": "actual Flutter UI",
+  "private_browser_profile_separate_from_daily_browser": true
+}
