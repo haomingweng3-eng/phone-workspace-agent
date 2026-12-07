@@ -1,6 +1,6 @@
 # 第二阶段审查：语指事成的连续任务 Demo
 
-交付日期：2026-12-07。终局是手机里简洁的对话助手，背后连接用户的工作电脑，能持续处理任务、交付文件，必要时让用户接管。当前开发演示由本聊天里的助手逐轮提供规划，软件执行真实工具；未接独立模型 API，没有租云服务器。
+交付更新：2026-12-08。终局是手机里简洁的对话助手，背后连接用户的工作电脑，能持续处理任务、交付文件，必要时让用户接管。当前开发演示由本聊天里的助手逐轮提供规划，软件执行真实工具；未接独立模型 API，已决定部署Ubuntu24.04云主机，目前尚未部署。
 
 ## 先看成果
 
@@ -24,7 +24,7 @@
 
 已补上[PDF与Word读取](document-formats.md)：同一正式文档工具支持PDF文本层和DOCX正文表格，分页和扫描件不能读取的情况明确标注，实际上传到下载闭环已通过。
 
-阶段A后续推进见[隔离执行与审批计划](phase-a-plan.md)：当前保留开发协作规划，已完成本地Linux沙箱预检；应用Shell审批和真实日历/邮件写入尚待接入。
+阶段A已完成[真实Shell审批与ZIP交付](shell-approval.md)：拒绝无产物，批准后Lima SRT执行脚本，下载与VM文件一致。Antigravity的应用内日历审批、冲突检测、幂等写入、读回与ICS导出已接入，截图见 `assets/calendar-approval-mobile.png`、`assets/calendar-delivered-mobile.png`；不是第三方日历账户同步。当前继续开发协作规划，[云部署准备](cloud-vm-deployment.md)默认同样如此。
 
 ## 实际架构
 
@@ -49,7 +49,7 @@ Web/API/SSE/WSS使用同一个HTTPS入口。文档工具已进入正式 `openmus
 | 原生文档工具、工作区开关、命令模式 | 上游 `openmuse/document_tools.py`、`agent.py`、`resources.py`、`probe_native_documents.py` |
 | 连续上下文、刷新、文件下载 | `probe_assisted_ui.py`、`probe_followup_ui.py`、`assets/followup-result.json` |
 | 真实桌面输入与保存 | `probe_mobile_control.py`、`assets/mobile-control-result.json` |
-| 源码可复现性 | 9份补丁、`assets/source-reproduction-result.json`：干净上游应用后26个改动文件及7个新源码文件逐字节匹配 |
+| 源码可复现性 | 11份补丁、`assets/source-reproduction-result.json`：包含完整日历新文件、多模型配置与默认Shell审批；干净上游逐字节复现结果见该记录 |
 | 产品与商业实现研究 | [Muse/Grok Bot研究](product-architecture-research.md)、[开发协作说明](development-assisted-demo.md) |
 
 ## 启动与复现

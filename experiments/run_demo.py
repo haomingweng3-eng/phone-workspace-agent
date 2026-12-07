@@ -15,6 +15,11 @@ parser.add_argument('--tls-cert',type=Path)
 parser.add_argument('--tls-key',type=Path)
 parser.add_argument('--public-url',help='Address reachable by a newly paired execution device')
 parser.add_argument('--workspace',default='~/orca-workspace')
+parser.add_argument('--sandbox',action='store_true',help='Enable sandboxed Shell tool (sets OPENMUSE_FILES_ONLY=false)')
+parser.add_argument('--node',choices=['device','local'],help='Override OPENMUSE_NODE (device or local)')
+parser.add_argument('--model',help='Override OPENMUSE_MODEL when using --planner api')
+parser.add_argument('--model-api',choices=['dashscope','compatible','openai'],help='Override OPENMUSE_MODEL_API')
+parser.add_argument('--base-url',help='Override OPENMUSE_BASE_URL for OpenAI-compatible providers')
 args=parser.parse_args()
 if bool(args.tls_cert) != bool(args.tls_key): parser.error('Provide both --tls-cert and --tls-key')
 sdk=args.sdk.expanduser().resolve()
@@ -25,10 +30,19 @@ env=os.environ.copy()
 env['PYTHONPATH']=os.pathsep.join([str(experiments),env.get('PYTHONPATH','')])
 env['OPENMUSE_WEB_DIR']=str(sdk/'examples/showcase/openmuse/app/build/web')
 env['OPENMUSE_DATA_DIR']=str(args.data_dir.expanduser().resolve())
-env.setdefault('OPENMUSE_NODE','device')
-env.setdefault('OPENMUSE_FILES_ONLY','true')
+if args.node:
+    env['OPENMUSE_NODE']=args.node
+else:
+    env.setdefault('OPENMUSE_NODE','device')
+if args.sandbox:
+    env['OPENMUSE_FILES_ONLY']='false'
+else:
+    env.setdefault('OPENMUSE_FILES_ONLY','true')
 env['OPENMUSE_DEVICE_WORKSPACE']=args.workspace
 if args.public_url: env['OPENMUSE_PUBLIC_URL']=args.public_url
+if args.model: env['OPENMUSE_MODEL']=args.model
+if args.model_api: env['OPENMUSE_MODEL_API']=args.model_api
+if args.base_url: env['OPENMUSE_BASE_URL']=args.base_url
 if args.planner=='assisted':
     env['OPENMUSE_MODEL']='development-assisted-planner'
     app='assisted_demo_server:app'

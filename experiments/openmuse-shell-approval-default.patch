@@ -1,0 +1,12 @@
+diff --git a/examples/showcase/openmuse/server/openmuse/db.py b/examples/showcase/openmuse/server/openmuse/db.py
+--- a/examples/showcase/openmuse/server/openmuse/db.py
++++ b/examples/showcase/openmuse/server/openmuse/db.py
+@@ -70,7 +70,7 @@
+     "workspace": True,
+     "browser": True,
+     "computer": True,
+-    "confirm_shell": False,
++    "confirm_shell": True,
+     "confirm_submit": True,
+     "browser_profile": 1,
+ }

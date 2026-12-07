@@ -103,3 +103,7 @@ limactl start orca-workspace --tty=false
 局域网复测的浏览器仍运行在 Mac 上，证明服务地址不再写死 localhost；本轮 `adb devices -l` 为空，未声称实体手机实测完成。该链路为真实接管执行，当前聊天推理仍是明确标记的文件固定计划。下一项产品工作是开发演示规划桥：手机任务进入真实待办，由当前助手辅助规划并通过已有工具执行，结果与后续追问保留在同一对话。
 
 ![手机触控布局下操作真实 VM 并保存](assets/mobile-control-saved.png)
+
+## 2026-12-08 更新：沙盒审批与云部署决策
+
+前文“不租云机”和“不开放Shell”记录的是此前阶段。本轮已决定租Ubuntu24.04云主机，尚未部署；本地独立配置通过 `start_lima_device.py --sandbox --browser --config <私有配置>` 开放受SRT限制的Shell，不修改原Mac文件模式。真实页面拒绝/批准/ZIP交付已通过，运行环境与复现说明见 [Shell审批实测](shell-approval.md)。

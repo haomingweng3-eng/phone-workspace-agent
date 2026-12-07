@@ -1,0 +1,23 @@
+{
+  "isolated_sandbox_profile": true,
+  "real_mobile_sized_flutter_page": true,
+  "rejection_no_command_artifact": true,
+  "artifact_absent_before_approval": true,
+  "approved_shell_executed_in_lima_srt": true,
+  "zip_download_matches_guest": true,
+  "summary": {
+    "known_total": "1250",
+    "limit": 1200,
+    "known_over_budget": "50",
+    "unknown_items": [
+      "备用电源"
+    ],
+    "final_total_confirmed": false
+  },
+  "bytes": 649,
+  "sha256": "ba32e4e07be4b0e59c4a84a2ca90f3b19872582918d84066c4e8b83625239da9",
+  "page_errors": [],
+  "planning": "explicit integration test inputs",
+  "model_api_called": false,
+  "physical_phone_tested": false
+}

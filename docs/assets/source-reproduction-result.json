@@ -9,8 +9,10 @@
     "openmuse-browser-handoff.patch",
     "openmuse-reconnect.patch",
     "openmuse-remote-touch.patch",
-    "openmuse-document-formats.patch"
+    "openmuse-document-formats.patch",
+    "openmuse-calendar-and-multimodel.patch",
+    "openmuse-shell-approval-default.patch"
   ],
-  "tracked_changed_files_matching": 26,
-  "new_source_files_matching": 7
+  "tracked_changed_files_matching": 28,
+  "new_source_files_matching": 8
 }
