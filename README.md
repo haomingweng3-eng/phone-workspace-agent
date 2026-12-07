@@ -71,6 +71,7 @@ Android 对话、分享与文件入口
 
 ## 技术依据与验证
 
+- [Muse 与 Grok Bot 实现研究及 Demo 工程架构](docs/product-architecture-research.md)
 - [详细技术方案与实验计划](docs/technical-plan.md)
 - [Google FunctionGemma 文档](https://ai.google.dev/gemma/docs/functiongemma)
 - [Android 日历接口](https://developer.android.com/identity/providers/calendar-provider)
