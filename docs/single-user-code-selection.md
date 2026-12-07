@@ -58,3 +58,11 @@
 在 M2 Mac 的独立 Python 3.14 虚拟环境中安装 SDK 与 OpenMuse 服务依赖成功。启动 FastAPI 后端并通过真实 HTTP 验证：健康检查 200、注册 200、创建对话 200、对话列表 200、未授权读取对话 401。服务正常关闭后直接查询 SQLite，用户与对话各保留一条。此检查证明基本启动、API 和落盘，不覆盖重启后的执行恢复。
 
 使用的是自动生成的本地测试账号，凭据未发布。测试进程已正常关闭。设备接口报告未配对、离线，Flutter 工具当前不可用，模型任务及浏览器接管未测试。下一项真实实验为连接本机浏览器节点并接入模型，执行网页到文件的任务。
+
+## 浏览器接口实测
+
+通过 SDK 直接控制本机 Chrome，在本地 HTTP 测试网页完成 `navigate`、`get_page_text`、`read_page`、`form_input`、`user_input`、`screenshot` 和 `watch`。输入框真实出现 `hello from SDK`，按钮由 Save 变为 Saved，随后从实时画面接口获取 JPEG 帧。
+
+第一次运行从打开浏览器到截图约 5.98 秒。第二次加入输入和点击后的同段流程约 1.07 秒。这是两次开发探测，计时范围不同，不能当作性能对照或正式延迟指标。测试没有调用模型，也没有经过手机网络或 WebSocket 接管页面。
+
+复现脚本见 `experiments/probe_workagent_browser.py`。在固定版本 WorkAgentSDK 源码根目录，使用已安装 SDK 和 Playwright 的虚拟环境运行 `PYTHONPATH=. .venv/bin/python <脚本绝对路径>`。脚本使用独立临时数据目录和本地网页，默认 Chrome 路径适用于当前 macOS。测试账号登录保持、模型自主操作、手机点击到画面更新的完整耗时仍待实测。
